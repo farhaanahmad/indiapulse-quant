@@ -1,0 +1,172 @@
+{
+  "updated_at": "28 Dec 2026, 22:34 IST",
+  "macro": {
+    "us10y": 5.02,
+    "nifty": {
+      "value": 25390.65,
+      "chg": 0.44
+    },
+    "sp500": {
+      "value": 7405.11,
+      "chg": -0.35
+    },
+    "nasdaq": {
+      "value": 25018.44,
+      "chg": -0.67
+    },
+    "usdinr": {
+      "value": 93.48,
+      "chg": 0.68
+    },
+    "brent": {
+      "value": 87.59,
+      "chg": -3.54
+    }
+  },
+  "stocks": [
+    {
+      "ticker": "RELIANCE",
+      "name": "Reliance Industries Ltd",
+      "sector": "Energy",
+      "ltp": 1230.4,
+      "chg": 0.13,
+      "pe": 20.31,
+      "eps": 60.58,
+      "divYield": 49.0,
+      "low52": 1152.2,
+      "high52": 1611.8
+    },
+    {
+      "ticker": "TCS",
+      "name": "Tata Consultancy Services Ltd",
+      "sector": "IT Services",
+      "ltp": 2492.4,
+      "chg": 0.71,
+      "pe": 17.47,
+      "eps": 142.66,
+      "divYield": 194.0,
+      "low52": 1976.8,
+      "high52": 3350.0
+    },
+    {
+      "ticker": "INFY",
+      "name": "Infosys Ltd",
+      "sector": "IT Services",
+      "ltp": 1093.3,
+      "chg": 0.9,
+      "pe": 14.56,
+      "eps": 75.1,
+      "divYield": 480.0,
+      "low52": 980.4,
+      "high52": 1728.0
+    },
+    {
+      "ticker": "HDFCBANK",
+      "name": "HDFC Bank Ltd",
+      "sector": "Banking",
+      "ltp": 857.55,
+      "chg": -0.26,
+      "pe": 18.74,
+      "eps": 45.75,
+      "divYield": 151.0,
+      "low52": 669.2,
+      "high52": 1006.4
+    },
+    {
+      "ticker": "ICICIBANK",
+      "name": "ICICI Bank Ltd",
+      "sector": "Banking",
+      "ltp": 1646.0,
+      "chg": 0.98,
+      "pe": 20.21,
+      "eps": 81.43,
+      "divYield": 74.0,
+      "low52": 1187.6,
+      "high52": 1685.1
+    },
+    {
+      "ticker": "SUNPHARMA",
+      "name": "Sun Pharmaceutical Industries Ltd",
+      "sector": "Pharma",
+      "ltp": 2149.0,
+      "chg": 0.87,
+      "pe": 47.02,
+      "eps": 45.7,
+      "divYield": 75.0,
+      "low52": 1583.7,
+      "high52": 2182.2
+    },
+    {
+      "ticker": "ITC",
+      "name": "ITC Ltd",
+      "sector": "FMCG",
+      "ltp": 297.2,
+      "chg": 0.24,
+      "pe": 19.89,
+      "eps": 14.94,
+      "divYield": 540.0,
+      "low52": 252.8,
+      "high52": 404.8
+    },
+    {
+      "ticker": "BHARTIARTL",
+      "name": "Bharti Airtel Ltd",
+      "sector": "Telecom",
+      "ltp": 1946.4,
+      "chg": 0.33,
+      "pe": 39.01,
+      "eps": 49.9,
+      "divYield": 124.0,
+      "low52": 1726.3,
+      "high52": 2172.9
+    },
+    {
+      "ticker": "LT",
+      "name": "Larsen & Toubro Ltd",
+      "sector": "Infra & Capex",
+      "ltp": 4220.0,
+      "chg": 0.0,
+      "pe": 32.51,
+      "eps": 129.82,
+      "divYield": 90.0,
+      "low52": 3288.1,
+      "high52": 4440.0
+    },
+    {
+      "ticker": "NTPC",
+      "name": "NTPC Ltd",
+      "sector": "Power & Utilities",
+      "ltp": 319.0,
+      "chg": 0.89,
+      "pe": 10.61,
+      "eps": 30.07,
+      "divYield": 293.0,
+      "low52": 292.05,
+      "high52": 414.4
+    },
+    {
+      "ticker": "HAL",
+      "name": "Hindustan Aeronautics Ltd",
+      "sector": "Defence",
+      "ltp": 5645.0,
+      "chg": -0.58,
+      "pe": 39.38,
+      "eps": 143.36,
+      "divYield": 79.0,
+      "low52": 3479.1,
+      "high52": 5965.0
+    },
+    {
+      "ticker": "M&M",
+      "name": "Mahindra & Mahindra Ltd",
+      "sector": "Auto",
+      "ltp": 3452.0,
+      "chg": 0.29,
+      "pe": 20.17,
+      "eps": 171.15,
+      "divYield": 96.0,
+      "low52": 2744.3,
+      "high52": 3839.9
+    }
+  ]
+}
