@@ -1,172 +1,384 @@
 {
-  "updated_at": "28 Dec 2026, 22:34 IST",
-  "macro": {
-    "us10y": 5.02,
-    "nifty": {
-      "value": 25390.65,
-      "chg": 0.44
-    },
-    "sp500": {
-      "value": 7405.11,
-      "chg": -0.35
-    },
-    "nasdaq": {
-      "value": 25018.44,
-      "chg": -0.67
-    },
-    "usdinr": {
-      "value": 93.48,
-      "chg": 0.68
-    },
-    "brent": {
-      "value": 87.59,
-      "chg": -3.54
-    }
+  "updated_at": "28 Dec 2026, 23:49 IST",
+  "next_session": "Tue, 29 Dec 2026",
+  "stats": {
+    "nse_count": 2635,
+    "bse_exclusive_count": 3752,
+    "total_scanned": 6387,
+    "liquid_passed": 1215,
+    "deep_analyzed": 25,
+    "final_picks": 10,
+    "runtime_sec": 217.7
   },
-  "stocks": [
+  "macro": {
+    "nifty_chg": 0.44,
+    "sp500_chg": -0.35,
+    "nasdaq_chg": -0.7,
+    "usdinr": 93.48,
+    "usdinr_chg": 0.68,
+    "brent": 87.95,
+    "us10y": 5.05
+  },
+  "picks": [
     {
-      "ticker": "RELIANCE",
-      "name": "Reliance Industries Ltd",
-      "sector": "Energy",
-      "ltp": 1230.4,
-      "chg": 0.13,
-      "pe": 20.31,
-      "eps": 60.58,
-      "divYield": 49.0,
-      "low52": 1152.2,
-      "high52": 1611.8
+      "ticker": "SUDEEPPHRM",
+      "exchange": "NSE",
+      "name": "Sudeep Pharma Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 74,
+      "ltp": 1601.0,
+      "chg": 7.41,
+      "ret_5d": 2.94,
+      "vol_ratio": 4.22,
+      "turnover_cr": 43.66,
+      "rsi": 67.0,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 1461.1,
+      "resistance": 1650.1,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +7.41% with 95% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +7.41% with 95% intraday range strength (buyers held into close).",
+        "Volume surged 4.22x above its 20-day average (₹43.7 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹1,493.6) and SMA50 (₹1,275.3), confirming uptrend."
+      ],
+      "risks": [
+        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
+      ],
+      "news": [],
+      "rank": 1
     },
     {
-      "ticker": "TCS",
-      "name": "Tata Consultancy Services Ltd",
-      "sector": "IT Services",
-      "ltp": 2492.4,
-      "chg": 0.71,
-      "pe": 17.47,
-      "eps": 142.66,
-      "divYield": 194.0,
-      "low52": 1976.8,
-      "high52": 3350.0
+      "ticker": "MKJEWELS",
+      "exchange": "NSE",
+      "name": "M. K. Sons Fine Jewels Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 73,
+      "ltp": 197.74,
+      "chg": 9.82,
+      "ret_5d": 21.33,
+      "vol_ratio": 41.96,
+      "turnover_cr": 16.6,
+      "rsi": 74.9,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 162.5,
+      "resistance": 211.79,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +9.82% with 58% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +9.82% with 58% intraday range strength (buyers held into close).",
+        "Volume surged 41.96x above its 20-day average (₹16.6 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹161.7) and SMA50 (₹161.7), confirming uptrend."
+      ],
+      "risks": [
+        "RSI at 74.9 is nearing short-term overbought territory; watch for morning pullback."
+      ],
+      "news": [],
+      "rank": 2
     },
     {
-      "ticker": "INFY",
-      "name": "Infosys Ltd",
-      "sector": "IT Services",
-      "ltp": 1093.3,
-      "chg": 0.9,
-      "pe": 14.56,
-      "eps": 75.1,
-      "divYield": 480.0,
-      "low52": 980.4,
-      "high52": 1728.0
+      "ticker": "GALAPREC",
+      "exchange": "NSE",
+      "name": "Gala Precision Engineering Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 73,
+      "ltp": 1515.5,
+      "chg": 7.51,
+      "ret_5d": 11.88,
+      "vol_ratio": 2.33,
+      "turnover_cr": 61.59,
+      "rsi": 73.3,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 1337.3,
+      "resistance": 1535.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +7.51% with 87% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +7.51% with 87% intraday range strength (buyers held into close).",
+        "Volume surged 2.33x above its 20-day average (₹61.6 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹1,268.5) and SMA50 (₹1,180.1), confirming uptrend."
+      ],
+      "risks": [
+        "RSI at 73.3 is nearing short-term overbought territory; watch for morning pullback."
+      ],
+      "news": [],
+      "rank": 3
     },
     {
-      "ticker": "HDFCBANK",
-      "name": "HDFC Bank Ltd",
-      "sector": "Banking",
-      "ltp": 857.55,
-      "chg": -0.26,
-      "pe": 18.74,
-      "eps": 45.75,
-      "divYield": 151.0,
-      "low52": 669.2,
-      "high52": 1006.4
+      "ticker": "LUMAXTECH",
+      "exchange": "NSE",
+      "name": "Lumax Auto Technologies Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 73,
+      "ltp": 2719.0,
+      "chg": 4.79,
+      "ret_5d": 11.39,
+      "vol_ratio": 5.17,
+      "turnover_cr": 34.17,
+      "rsi": 72.1,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 2342.0,
+      "resistance": 2774.7,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +4.79% with 75% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +4.79% with 75% intraday range strength (buyers held into close).",
+        "Volume surged 5.17x above its 20-day average (₹34.2 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹2,437.4) and SMA50 (₹2,254.9), confirming uptrend."
+      ],
+      "risks": [
+        "RSI at 72.1 is nearing short-term overbought territory; watch for morning pullback."
+      ],
+      "news": [],
+      "rank": 4
     },
     {
-      "ticker": "ICICIBANK",
-      "name": "ICICI Bank Ltd",
-      "sector": "Banking",
-      "ltp": 1646.0,
-      "chg": 0.98,
-      "pe": 20.21,
-      "eps": 81.43,
-      "divYield": 74.0,
-      "low52": 1187.6,
-      "high52": 1685.1
+      "ticker": "FINEORG",
+      "exchange": "NSE",
+      "name": "Fine Organic Industries Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 73,
+      "ltp": 7624.5,
+      "chg": 4.85,
+      "ret_5d": 19.02,
+      "vol_ratio": 4.65,
+      "turnover_cr": 31.01,
+      "rsi": 82.7,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 6228.0,
+      "resistance": 7699.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +4.85% with 88% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +4.85% with 88% intraday range strength (buyers held into close).",
+        "Volume surged 4.65x above its 20-day average (₹31.0 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹6,419.4) and SMA50 (₹5,746.1), confirming uptrend."
+      ],
+      "risks": [
+        "RSI at 82.7 is nearing short-term overbought territory; watch for morning pullback."
+      ],
+      "news": [],
+      "rank": 5
     },
     {
-      "ticker": "SUNPHARMA",
-      "name": "Sun Pharmaceutical Industries Ltd",
-      "sector": "Pharma",
-      "ltp": 2149.0,
-      "chg": 0.87,
-      "pe": 47.02,
-      "eps": 45.7,
-      "divYield": 75.0,
-      "low52": 1583.7,
-      "high52": 2182.2
+      "ticker": "TENNIND",
+      "exchange": "NSE",
+      "name": "Tenneco Clean Air India Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 72,
+      "ltp": 523.2,
+      "chg": 14.62,
+      "ret_5d": 7.07,
+      "vol_ratio": 35.05,
+      "turnover_cr": 58.94,
+      "rsi": 66.1,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 451.3,
+      "resistance": 547.65,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +14.62% with 73% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +14.62% with 73% intraday range strength (buyers held into close).",
+        "Volume surged 35.05x above its 20-day average (₹58.9 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹473.4) and SMA50 (₹456.8), confirming uptrend."
+      ],
+      "risks": [
+        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
+      ],
+      "news": [],
+      "rank": 6
     },
     {
-      "ticker": "ITC",
-      "name": "ITC Ltd",
-      "sector": "FMCG",
-      "ltp": 297.2,
-      "chg": 0.24,
-      "pe": 19.89,
-      "eps": 14.94,
-      "divYield": 540.0,
-      "low52": 252.8,
-      "high52": 404.8
+      "ticker": "LUMAXIND",
+      "exchange": "NSE",
+      "name": "Lumax Industries Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 72,
+      "ltp": 6061.0,
+      "chg": 6.45,
+      "ret_5d": 15.23,
+      "vol_ratio": 21.9,
+      "turnover_cr": 4.73,
+      "rsi": 71.8,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 5213.0,
+      "resistance": 6200.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +6.45% with 76% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +6.45% with 76% intraday range strength (buyers held into close).",
+        "Volume surged 21.90x above its 20-day average (₹4.7 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹5,475.8) and SMA50 (₹5,430.8), confirming uptrend."
+      ],
+      "risks": [
+        "RSI at 71.8 is nearing short-term overbought territory; watch for morning pullback.",
+        "Moderate liquidity (₹4.7 Cr/day avg); use limit orders, not market orders."
+      ],
+      "news": [],
+      "rank": 7
     },
     {
-      "ticker": "BHARTIARTL",
-      "name": "Bharti Airtel Ltd",
-      "sector": "Telecom",
-      "ltp": 1946.4,
-      "chg": 0.33,
-      "pe": 39.01,
-      "eps": 49.9,
-      "divYield": 124.0,
-      "low52": 1726.3,
-      "high52": 2172.9
+      "ticker": "VINATIORGA",
+      "exchange": "NSE",
+      "name": "Vinati Organics Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 70,
+      "ltp": 1233.8,
+      "chg": 5.35,
+      "ret_5d": 10.33,
+      "vol_ratio": 12.34,
+      "turnover_cr": 4.9,
+      "rsi": 66.3,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 1077.3,
+      "resistance": 1270.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +5.35% with 63% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +5.35% with 63% intraday range strength (buyers held into close).",
+        "Volume surged 12.34x above its 20-day average (₹4.9 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹1,137.0) and SMA50 (₹1,109.7), confirming uptrend."
+      ],
+      "risks": [
+        "Moderate liquidity (₹4.9 Cr/day avg); use limit orders, not market orders."
+      ],
+      "news": [],
+      "rank": 8
     },
     {
-      "ticker": "LT",
-      "name": "Larsen & Toubro Ltd",
-      "sector": "Infra & Capex",
-      "ltp": 4220.0,
-      "chg": 0.0,
-      "pe": 32.51,
-      "eps": 129.82,
-      "divYield": 90.0,
-      "low52": 3288.1,
-      "high52": 4440.0
+      "ticker": "HARSHA",
+      "exchange": "NSE",
+      "name": "Harsha Engineers International Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 69,
+      "ltp": 532.0,
+      "chg": 4.35,
+      "ret_5d": 19.34,
+      "vol_ratio": 6.23,
+      "turnover_cr": 63.31,
+      "rsi": 80.4,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 442.35,
+      "resistance": 556.9,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +4.35% with 48% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +4.35% with 48% intraday range strength (buyers held into close).",
+        "Volume surged 6.23x above its 20-day average (₹63.3 Cr/day avg turnover).",
+        "Trading above both SMA20 (₹448.4) and SMA50 (₹442.5), confirming uptrend."
+      ],
+      "risks": [
+        "RSI at 80.4 is nearing short-term overbought territory; watch for morning pullback."
+      ],
+      "news": [],
+      "rank": 9
     },
     {
-      "ticker": "NTPC",
-      "name": "NTPC Ltd",
-      "sector": "Power & Utilities",
-      "ltp": 319.0,
-      "chg": 0.89,
-      "pe": 10.61,
-      "eps": 30.07,
-      "divYield": 293.0,
-      "low52": 292.05,
-      "high52": 414.4
-    },
-    {
-      "ticker": "HAL",
-      "name": "Hindustan Aeronautics Ltd",
-      "sector": "Defence",
-      "ltp": 5645.0,
-      "chg": -0.58,
-      "pe": 39.38,
-      "eps": 143.36,
-      "divYield": 79.0,
-      "low52": 3479.1,
-      "high52": 5965.0
-    },
-    {
-      "ticker": "M&M",
-      "name": "Mahindra & Mahindra Ltd",
-      "sector": "Auto",
-      "ltp": 3452.0,
-      "chg": 0.29,
-      "pe": 20.17,
-      "eps": 171.15,
-      "divYield": 96.0,
-      "low52": 2744.3,
-      "high52": 3839.9
+      "ticker": "RIR",
+      "exchange": "NSE",
+      "name": "RIR Power Electronics Limited",
+      "sector": "Indian Equities",
+      "tag": "Breakout Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 69,
+      "ltp": 139.45,
+      "chg": 14.95,
+      "ret_5d": 12.13,
+      "vol_ratio": 34.36,
+      "turnover_cr": 11.61,
+      "rsi": 55.2,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 113.01,
+      "resistance": 197.9,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Closed +14.95% with 82% intraday range strength (buyers held into close).",
+      "thesis": [
+        "Closed +14.95% with 82% intraday range strength (buyers held into close).",
+        "Volume surged 34.36x above its 20-day average (₹11.6 Cr/day avg turnover)."
+      ],
+      "risks": [
+        "Moderate liquidity (₹11.6 Cr/day avg); use limit orders, not market orders."
+      ],
+      "news": [],
+      "rank": 10
     }
   ]
 }
