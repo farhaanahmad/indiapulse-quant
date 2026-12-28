@@ -3,16 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IndiaPulse Quant — Multi-Factor NSE Stock Outlook Engine</title>
+  <title>IndiaPulse Quant — Easy Stock & F&O Outlook Studio</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      color-scheme: dark;
-    }
+    :root { color-scheme: dark; }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #0b0f17;
@@ -21,37 +19,24 @@
     .glass-card {
       background: #121926;
       border: 1px solid #1e293b;
-      border-radius: 0.875rem;
+      border-radius: 0.9rem;
     }
-    .glass-card:hover {
-      border-color: #334155;
-    }
+    .glass-card:hover { border-color: #334155; }
     .metric-pill {
       background: #0f1623;
       border: 1px solid #1e293b;
     }
-    input[type="range"] {
-      accent-color: #38bdf8;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b0f17;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
-    }
+    input[type="range"] { accent-color: #38bdf8; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- Toast Container -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-lg border border-emerald-500/40 bg-slate-900/95 px-4 py-2.5 text-sm font-medium text-emerald-300 shadow-2xl backdrop-blur"></div>
 
-  <!-- Top Header -->
+  <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b0f17]/95 backdrop-blur">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <div class="flex items-center gap-3">
@@ -60,101 +45,77 @@
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">IndiaPulse Quant</h1>
-          <p class="text-[11px] text-slate-400">Multi-Factor NSE Outlook · India Macro & US Spillover Engine</p>
+          <p class="text-[11px] text-slate-400">Easy Indian Stock &amp; Futures/Options Outlook Studio</p>
         </div>
       </div>
 
       <nav class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/70 p-1" role="tablist">
-        <button data-tab="dashboard" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm bg-sky-500/15 text-sky-300 border border-sky-500/30">
-          Signals Dashboard
+        <button data-tab="stocks" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          Stock Signals
         </button>
-        <button data-tab="lab" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm text-slate-400 hover:text-slate-200 border border-transparent">
-          Algorithm & Lab
+        <button data-tab="fno" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm text-slate-400 hover:text-slate-200 border border-transparent">
+          Futures &amp; Options Lab
         </button>
-        <button data-tab="sources" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm text-slate-400 hover:text-slate-200 border border-transparent">
-          Govt & US Data Blueprint
+        <button data-tab="guide" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm text-slate-400 hover:text-slate-200 border border-transparent">
+          Beginner's Guide
         </button>
       </nav>
     </div>
 
-    <!-- Live Macro Snapshot Strip -->
+    <!-- Live Market Strip -->
     <div class="border-t border-slate-800/60 bg-slate-950/60">
-      <div class="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 sm:px-6 text-xs whitespace-nowrap">
+      <div id="macro-strip" class="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 sm:px-6 text-xs whitespace-nowrap">
         <span class="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400 border border-emerald-500/20">Snapshot: 28 Dec 2026</span>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">NIFTY 50</span>
-          <span class="font-semibold text-white">25,390.65</span>
-          <span class="text-emerald-400">+0.44%</span>
-        </div>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">S&P 500</span>
-          <span class="font-semibold text-white">7,430.93</span>
-          <span class="text-emerald-400">+0.71%</span>
-        </div>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">NASDAQ</span>
-          <span class="font-semibold text-white">25,187.15</span>
-          <span class="text-emerald-400">+0.63%</span>
-        </div>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">USD/INR</span>
-          <span class="font-semibold text-white">₹93.55</span>
-          <span class="text-amber-400">+0.71%</span>
-        </div>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">US 10Y</span>
-          <span class="font-semibold text-white">5.02%</span>
-        </div>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">IN 10Y</span>
-          <span class="font-semibold text-white">7.26%</span>
-        </div>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">RBI Repo</span>
-          <span class="font-semibold text-rose-400">6.00%</span>
-        </div>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">Brent</span>
-          <span class="font-semibold text-white">$90.67</span>
-        </div>
-        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5">
-          <span class="text-slate-400">FY27 GDP (RBI)</span>
-          <span class="font-semibold text-emerald-400">7.5%</span>
-        </div>
+        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5"><span class="text-slate-400">NIFTY 50</span><span class="font-semibold text-white">25,390.65</span><span class="text-emerald-400">+0.44%</span></div>
+        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5"><span class="text-slate-400">S&amp;P 500</span><span class="font-semibold text-white">7,430.93</span><span class="text-emerald-400">+0.71%</span></div>
+        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5"><span class="text-slate-400">NASDAQ</span><span class="font-semibold text-white">25,187.15</span><span class="text-emerald-400">+0.63%</span></div>
+        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5"><span class="text-slate-400">USD/INR</span><span class="font-semibold text-white">₹93.55</span><span class="text-amber-400">+0.71%</span></div>
+        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5"><span class="text-slate-400">US 10Y</span><span class="font-semibold text-white">5.02%</span></div>
+        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5"><span class="text-slate-400">RBI Repo</span><span class="font-semibold text-rose-400">6.00%</span></div>
+        <div class="metric-pill rounded-md px-2.5 py-1 flex items-center gap-1.5"><span class="text-slate-400">Brent</span><span class="font-semibold text-white">$90.67</span></div>
       </div>
     </div>
   </header>
 
   <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
 
-    <!-- Disclaimer Banner -->
-    <div class="rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-200/90 flex flex-wrap items-center justify-between gap-2">
-      <span><strong>Model Notice:</strong> No algorithm can guarantee future stock prices. This engine computes transparent quantitative <em>outlook scores</em> (0–100) from verified Dec 28, 2026 market quotes, RBI/India macro data, and US Treasury/equity signals for educational research only—not SEBI-registered investment advice.</span>
+    <!-- Quick Friendly Intro Bar -->
+    <div class="rounded-xl border border-sky-500/20 bg-sky-500/5 px-4 py-3 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+      <span>
+        <strong class="text-sky-300">How to read this in 10 seconds:</strong>
+        <span class="text-emerald-300 font-semibold">Green (65+)</span> = Stronger setup ·
+        <span class="text-amber-300 font-semibold">Yellow (48–64)</span> = Mixed / Wait ·
+        <span class="text-rose-300 font-semibold">Red (&lt; 48)</span> = Be Careful.
+        Scores are educational math models, <em>not</em> guaranteed predictions or investment advice.
+      </span>
+      <button id="jump-fno-btn" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 transition">
+        Open Futures &amp; Options Lab →
+      </button>
     </div>
 
-    <!-- ==================== TAB 1: SIGNALS DASHBOARD ==================== -->
-    <section id="tab-dashboard" class="tab-panel space-y-6">
+    <!-- ==================== TAB 1: STOCK SIGNALS ==================== -->
+    <section id="tab-stocks" class="tab-panel space-y-6">
 
-      <!-- KPI Summary Cards -->
+      <!-- Plain-English Summary Cards -->
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="glass-card p-4">
-          <p class="text-xs font-medium text-slate-400">Likely Outperform (≥ 65)</p>
+          <p class="text-xs font-medium text-slate-400">Stronger Outlook (65+)</p>
           <div class="mt-1 flex items-baseline gap-2">
             <span id="kpi-outperform" class="text-2xl font-bold text-emerald-400">0</span>
             <span class="text-xs text-slate-500">stocks</span>
           </div>
-          <p id="kpi-top-pick" class="mt-1 text-[11px] text-emerald-300/80 truncate">Top: —</p>
+          <p id="kpi-top-pick" class="mt-1 text-[11px] text-emerald-300/80 truncate">Best today: —</p>
         </div>
         <div class="glass-card p-4">
-          <p class="text-xs font-medium text-slate-400">Neutral / Hold (48–64)</p>
+          <p class="text-xs font-medium text-slate-400">Wait / Balanced (48–64)</p>
           <div class="mt-1 flex items-baseline gap-2">
             <span id="kpi-neutral" class="text-2xl font-bold text-amber-400">0</span>
             <span class="text-xs text-slate-500">stocks</span>
           </div>
-          <p class="mt-1 text-[11px] text-slate-400">Balanced risk-reward</p>
+          <p class="mt-1 text-[11px] text-slate-400">Mixed signals right now</p>
         </div>
         <div class="glass-card p-4">
-          <p class="text-xs font-medium text-slate-400">Caution / Underperform (&lt; 48)</p>
+          <p class="text-xs font-medium text-slate-400">Be Careful (&lt; 48)</p>
           <div class="mt-1 flex items-baseline gap-2">
             <span id="kpi-underperform" class="text-2xl font-bold text-rose-400">0</span>
             <span class="text-xs text-slate-500">stocks</span>
@@ -162,121 +123,62 @@
           <p id="kpi-bottom-pick" class="mt-1 text-[11px] text-rose-300/80 truncate">Weakest: —</p>
         </div>
         <div class="glass-card p-4">
-          <p class="text-xs font-medium text-slate-400">Active Macro Regime</p>
+          <p class="text-xs font-medium text-slate-400">Market Mood Test</p>
           <div class="mt-1 flex items-baseline gap-2">
-            <span id="kpi-regime" class="text-lg font-bold text-sky-400 truncate">Base Case</span>
+            <span id="kpi-regime" class="text-lg font-bold text-sky-400 truncate">Today's Market</span>
           </div>
-          <p id="kpi-spread" class="mt-1 text-[11px] text-slate-400">IN–US 10Y Spread: 224 bps</p>
+          <p id="kpi-spread" class="mt-1 text-[11px] text-slate-400">IN–US 10Y Gap: 2.24%</p>
         </div>
       </div>
 
-      <!-- Interactive Scenario & Weight Controls -->
-      <div class="glass-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-bold text-white">Macro Scenario Stress Test & Factor Weights</h2>
-            <p class="text-xs text-slate-400">Switch global/India macro shocks or drag sliders to tune how the algorithm ranks stocks.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button data-scenario="base" class="scenario-btn rounded-lg border px-2.5 py-1 text-xs font-medium transition border-sky-500/50 bg-sky-500/20 text-sky-200">Base Case (Dec '26)</button>
-            <button data-scenario="fed_hike" class="scenario-btn rounded-lg border px-2.5 py-1 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500">Fed Hike +25 bps</button>
-            <button data-scenario="rbi_cut" class="scenario-btn rounded-lg border px-2.5 py-1 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500">RBI Rate Cut -25 bps</button>
-            <button data-scenario="oil_spike" class="scenario-btn rounded-lg border px-2.5 py-1 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500">Crude Spike $105+</button>
-            <button data-scenario="weak_inr" class="scenario-btn rounded-lg border px-2.5 py-1 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500">Weak INR ₹96+</button>
-          </div>
+      <!-- Scenario Tester -->
+      <div class="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-white">Test "What If?" Market Events</h2>
+          <p class="text-xs text-slate-400">Tap a button to see which Indian stocks do better or worse when global or RBI news hits.</p>
         </div>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-2 border-t border-slate-800/70">
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300 font-medium">Valuation & Yield</span>
-              <span id="w-val-lbl" class="text-sky-400 font-semibold">30%</span>
-            </div>
-            <input id="w-val" type="range" min="0" max="100" value="30" class="w-full" />
-            <p class="text-[10px] text-slate-500">P/E discipline + Div. yield</p>
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300 font-medium">Price Momentum</span>
-              <span id="w-mom-lbl" class="text-emerald-400 font-semibold">25%</span>
-            </div>
-            <input id="w-mom" type="range" min="0" max="100" value="25" class="w-full" />
-            <p class="text-[10px] text-slate-500">52W range strength + Intraday</p>
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300 font-medium">India Macro & Policy</span>
-              <span id="w-ind-lbl" class="text-amber-400 font-semibold">25%</span>
-            </div>
-            <input id="w-ind" type="range" min="0" max="100" value="25" class="w-full" />
-            <p class="text-[10px] text-slate-500">RBI Repo, CPI, GDP, Capex</p>
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300 font-medium">US & Global Spillover</span>
-              <span id="w-us-lbl" class="text-violet-400 font-semibold">20%</span>
-            </div>
-            <input id="w-us" type="range" min="0" max="100" value="20" class="w-full" />
-            <p class="text-[10px] text-slate-500">US 10Y, Nasdaq, USD/INR, Oil</p>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-scenario="base" class="scenario-btn rounded-lg border px-3 py-1.5 text-xs font-semibold transition border-sky-500/50 bg-sky-500/20 text-sky-200">Today's Market</button>
+          <button data-scenario="fed_hike" class="scenario-btn rounded-lg border px-3 py-1.5 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500">US Raises Rates</button>
+          <button data-scenario="rbi_cut" class="scenario-btn rounded-lg border px-3 py-1.5 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500">RBI Cuts Rates</button>
+          <button data-scenario="oil_spike" class="scenario-btn rounded-lg border px-3 py-1.5 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500">Oil Jumps $105+</button>
+          <button data-scenario="weak_inr" class="scenario-btn rounded-lg border px-3 py-1.5 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500">Rupee Falls (₹96+)</button>
         </div>
       </div>
 
-      <!-- Charts Row -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div class="glass-card p-4 sm:p-5">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-sm font-bold text-white">Composite Outlook Score (0–100)</h3>
-              <p class="text-xs text-slate-400">Ranked live across your selected macro scenario & weights</p>
-            </div>
-          </div>
-          <div class="relative h-72">
-            <canvas id="scoreChart"></canvas>
+      <!-- Visual Chart -->
+      <div class="glass-card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Stock Rankings at a Glance (0 to 100)</h3>
+            <p class="text-xs text-slate-400">Longer green bars = better balance of price value, trend, India growth, and US signals</p>
           </div>
         </div>
-        <div class="glass-card p-4 sm:p-5">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-sm font-bold text-white">Factor Contribution Breakdown</h3>
-              <p class="text-xs text-slate-400">How Valuation, Momentum, India Macro & US Signals add up</p>
-            </div>
-          </div>
-          <div class="relative h-72">
-            <canvas id="stackChart"></canvas>
-          </div>
-        </div>
+        <div class="relative h-72"><canvas id="scoreChart"></canvas></div>
       </div>
 
-      <!-- Filters & Ranked Table -->
+      <!-- Table -->
       <div class="glass-card overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
-            <input id="search-input" type="text" placeholder="Search ticker or company..." class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none w-48" />
+            <input id="search-input" type="text" placeholder="Search stock (e.g. TCS, ITC)..." class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none w-52" />
             <select id="sector-filter" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none">
               <option value="ALL">All Sectors</option>
             </select>
             <select id="signal-filter" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none">
-              <option value="ALL">All Signals</option>
-              <option value="Outperform">Outperform (≥ 65)</option>
-              <option value="Neutral">Neutral (48–64)</option>
-              <option value="Underperform">Underperform (&lt; 48)</option>
+              <option value="ALL">All Outlooks</option>
+              <option value="Outperform">Stronger Outlook (65+)</option>
+              <option value="Neutral">Wait / Balanced (48–64)</option>
+              <option value="Underperform">Be Careful (&lt; 48)</option>
             </select>
           </div>
-          <div class="flex items-center gap-2">
-            <label for="sort-select" class="text-xs text-slate-400">Sort:</label>
-            <select id="sort-select" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none">
-              <option value="score_desc">Highest Score</option>
-              <option value="score_asc">Lowest Score</option>
-              <option value="pe_asc">Lowest P/E</option>
-              <option value="div_desc">Highest Div Yield</option>
-              <option value="pos52_desc">Strongest 52W Position</option>
-              <option value="chg_desc">Best Intraday %</option>
-            </select>
-            <button id="export-csv-btn" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 transition">
-              Export CSV
-            </button>
-          </div>
+          <select id="sort-select" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none">
+            <option value="score_desc">Best Score First</option>
+            <option value="score_asc">Lowest Score First</option>
+            <option value="pe_asc">Cheapest Valuation (P/E)</option>
+            <option value="div_desc">Highest Dividend</option>
+            <option value="chg_desc">Top Gainer Today</option>
+          </select>
         </div>
 
         <div class="overflow-x-auto">
@@ -284,15 +186,15 @@
             <thead class="border-b border-slate-800 bg-slate-900/70 text-[11px] uppercase tracking-wider text-slate-400">
               <tr>
                 <th class="px-4 py-3">Rank</th>
-                <th class="px-4 py-3">Stock (NSE)</th>
-                <th class="px-4 py-3 text-right">LTP (₹)</th>
-                <th class="px-4 py-3 text-right">1D Chg</th>
+                <th class="px-4 py-3">Stock</th>
+                <th class="px-4 py-3 text-right">Price (₹)</th>
+                <th class="px-4 py-3 text-right">Today</th>
                 <th class="px-4 py-3 text-right">P/E</th>
-                <th class="px-4 py-3 text-right">Div %</th>
-                <th class="px-4 py-3">52W Position</th>
+                <th class="px-4 py-3 text-right">Dividend</th>
+                <th class="px-4 py-3">52-Week Trend</th>
                 <th class="px-4 py-3 text-right">Score</th>
-                <th class="px-4 py-3">Signal</th>
-                <th class="px-4 py-3 text-right">Inspect</th>
+                <th class="px-4 py-3">Simple Verdict</th>
+                <th class="px-4 py-3 text-right">Why?</th>
               </tr>
             </thead>
             <tbody id="stocks-tbody" class="divide-y divide-slate-800/60"></tbody>
@@ -301,189 +203,202 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: ALGORITHM & LAB ==================== -->
-    <section id="tab-lab" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <!-- Scoring Formula Panel -->
-        <div class="glass-card p-5 space-y-4">
-          <h2 class="text-base font-bold text-white">How the Scoring Algorithm Works</h2>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Every stock receives four normalized sub-scores (0 to 100), weighted by your sliders (auto-normalized to sum to 100%):
-          </p>
-          <div class="rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-sky-300">
-            Score = (w_v · Valuation) + (w_m · Momentum) + (w_i · IndiaMacro) + (w_u · USSpillover)
+    <!-- ==================== TAB 2: FUTURES & OPTIONS LAB ==================== -->
+    <section id="tab-fno" class="tab-panel hidden space-y-6">
+
+      <!-- High-Risk Banner -->
+      <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200 flex flex-wrap items-center gap-2">
+        <strong>F&amp;O Risk Warning:</strong> Futures &amp; Options use leverage—losses can happen very quickly (and exceed your premium on naked short options). This lab applies real mathematical formulas (<strong>Black-Scholes-Merton, Full Greeks, Put-Call Parity, Cost-of-Carry Futures</strong>) strictly for planning, testing, and learning.
+      </div>
+
+      <!-- Inputs Card -->
+      <div class="glass-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">F&amp;O Prediction &amp; Formula Engine</h2>
+            <p class="text-xs text-slate-400">Pick an underlying (defaults to live NIFTY 50 at <strong>25,390.65</strong>), adjust expiry &amp; volatility, and get the highest-scoring F&amp;O strategy + exact Greeks.</p>
           </div>
-          <ul class="space-y-2.5 text-xs text-slate-300">
-            <li class="rounded-lg bg-slate-900/60 p-3 border border-slate-800/70">
-              <strong class="text-sky-400">1. Valuation & Yield:</strong> Rewards lower P/E relative to 48x ceiling (<code class="text-slate-400">clamp(100 - (PE - 10) * 2.1)</code>) plus dividend yield buffer (<code class="text-slate-400">divYield * 8</code>, capped).
-            </li>
-            <li class="rounded-lg bg-slate-900/60 p-3 border border-slate-800/70">
-              <strong class="text-emerald-400">2. Price Momentum:</strong> Combines 52-week range position <code class="text-slate-400">(LTP − 52WL) / (52WH − 52WL)</code> (80% weight) with intraday relative strength (20% weight).
-            </li>
-            <li class="rounded-lg bg-slate-900/60 p-3 border border-slate-800/70">
-              <strong class="text-amber-400">3. India Macro & Policy:</strong> Maps each sector's verified sensitivity to RBI Repo Rate (currently <strong>6.00%</strong>, calibrated tightening), CPI inflation (6.09% Oct), FY27 GDP (7.5%), and government capex.
-            </li>
-            <li class="rounded-lg bg-slate-900/60 p-3 border border-slate-800/70">
-              <strong class="text-violet-400">4. US & Global Spillover:</strong> Applies sector beta to US 10Y Treasury yield (<strong>5.02%</strong>), Nasdaq/S&amp;P 500 momentum, USD/INR (<strong>₹93.55</strong> — helps IT/Pharma exporters, pressures crude importers), and Brent Crude (<strong>$90.67</strong>).
-            </li>
-          </ul>
-          <div class="pt-2 flex flex-wrap gap-2">
-            <button id="export-json-btn" class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/25 transition">Download JSON Snapshot</button>
-            <button id="reset-weights-btn" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 transition">Reset Default Weights & Universe</button>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-preset="nifty" class="fno-preset rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-300">NIFTY 50</button>
+            <button data-preset="icici" class="fno-preset rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300">ICICIBANK</button>
+            <button data-preset="infy" class="fno-preset rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300">INFY</button>
+            <button data-preset="reliance" class="fno-preset rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300">RELIANCE</button>
+            <button data-preset="tcs" class="fno-preset rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300">TCS</button>
           </div>
         </div>
 
-        <!-- Custom Stock Scorer Form -->
-        <div class="glass-card p-5 space-y-4">
-          <h2 class="text-base font-bold text-white">Add & Score Any NSE Stock</h2>
-          <p class="text-xs text-slate-400">Enter real metrics from NSE India or Screener.in to evaluate another stock immediately in the dashboard.</p>
-          <form id="custom-stock-form" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 pt-2 border-t border-slate-800/70">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Spot Price (₹)</label>
+            <input id="fno-spot" type="number" step="0.05" value="25390.65" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Strike Price (₹)</label>
+            <input id="fno-strike" type="number" step="50" value="25400" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Days to Expiry</label>
+            <input id="fno-dte" type="number" min="1" max="365" value="14" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Implied Vol (IV %)</label>
+            <input id="fno-iv" type="number" min="5" max="120" step="0.5" value="14.5" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Risk-Free Rate (%)</label>
+            <input id="fno-rate" type="number" min="0" max="15" step="0.1" value="6.0" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Div. Yield (%)</label>
+            <input id="fno-div" type="number" min="0" max="10" step="0.1" value="1.2" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2 border-t border-slate-800/70">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Your Market View</label>
+            <div class="flex gap-1.5">
+              <button data-view="bullish" class="fno-view flex-1 rounded-lg border py-1.5 text-xs font-semibold transition border-emerald-500/50 bg-emerald-500/20 text-emerald-300">Bullish ↑</button>
+              <button data-view="neutral" class="fno-view flex-1 rounded-lg border py-1.5 text-xs font-medium transition border-slate-700 bg-slate-800 text-slate-300">Sideways ↔</button>
+              <button data-view="bearish" class="fno-view flex-1 rounded-lg border py-1.5 text-xs font-medium transition border-slate-700 bg-slate-800 text-slate-300">Bearish ↓</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Lot Size (for ₹ P&amp;L)</label>
+            <input id="fno-lot" type="number" min="1" value="75" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Observed Market Futures (Optional ₹)</label>
+            <input id="fno-mkt-fut" type="number" step="0.5" placeholder="Auto-filled" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-sky-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- BSM Call/Put + Futures Fair Value KPIs -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <!-- Call Card -->
+        <div class="glass-card p-4 space-y-2 border-emerald-500/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-400">CALL Option (Black-Scholes)</span>
+            <span id="bs-call-prob" class="text-[11px] rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-300 font-semibold">ITM Prob: —</span>
+          </div>
+          <div id="bs-call-price" class="text-2xl font-extrabold text-white">₹—</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] pt-1 border-t border-slate-800/70">
+            <div><span class="text-slate-400">Delta (Δ):</span> <strong id="bs-call-delta" class="text-white">—</strong></div>
+            <div><span class="text-slate-400">Gamma (Γ):</span> <strong id="bs-call-gamma" class="text-white">—</strong></div>
+            <div><span class="text-slate-400">Theta/day:</span> <strong id="bs-call-theta" class="text-rose-300">—</strong></div>
+            <div><span class="text-slate-400">Vega/1% IV:</span> <strong id="bs-call-vega" class="text-sky-300">—</strong></div>
+            <div><span class="text-slate-400">Rho/1% r:</span> <strong id="bs-call-rho" class="text-slate-200">—</strong></div>
+            <div><span class="text-slate-400">Intrinsic:</span> <strong id="bs-call-intr" class="text-slate-200">—</strong></div>
+          </div>
+        </div>
+
+        <!-- Put Card -->
+        <div class="glass-card p-4 space-y-2 border-rose-500/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-rose-400">PUT Option (Black-Scholes)</span>
+            <span id="bs-put-prob" class="text-[11px] rounded bg-rose-500/15 px-2 py-0.5 text-rose-300 font-semibold">ITM Prob: —</span>
+          </div>
+          <div id="bs-put-price" class="text-2xl font-extrabold text-white">₹—</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] pt-1 border-t border-slate-800/70">
+            <div><span class="text-slate-400">Delta (Δ):</span> <strong id="bs-put-delta" class="text-white">—</strong></div>
+            <div><span class="text-slate-400">Gamma (Γ):</span> <strong id="bs-put-gamma" class="text-white">—</strong></div>
+            <div><span class="text-slate-400">Theta/day:</span> <strong id="bs-put-theta" class="text-rose-300">—</strong></div>
+            <div><span class="text-slate-400">Vega/1% IV:</span> <strong id="bs-put-vega" class="text-sky-300">—</strong></div>
+            <div><span class="text-slate-400">Rho/1% r:</span> <strong id="bs-put-rho" class="text-slate-200">—</strong></div>
+            <div><span class="text-slate-400">Intrinsic:</span> <strong id="bs-put-intr" class="text-slate-200">—</strong></div>
+          </div>
+        </div>
+
+        <!-- Futures & Expected Range Card -->
+        <div class="glass-card p-4 space-y-2 border-sky-500/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-400">Futures Fair Value (Cost of Carry)</span>
+            <span id="fut-signal-badge" class="text-[11px] rounded bg-sky-500/15 px-2 py-0.5 text-sky-300 font-semibold">Fair</span>
+          </div>
+          <div id="fut-fair-val" class="text-2xl font-extrabold text-white">₹—</div>
+          <div class="space-y-1 text-[11px] pt-1 border-t border-slate-800/70">
+            <div class="flex justify-between"><span class="text-slate-400">Expected 1σ Move:</span> <strong id="fut-move" class="text-amber-300">—</strong></div>
+            <div class="flex justify-between"><span class="text-slate-400">Expected Range (68%):</span> <strong id="fut-range" class="text-white">—</strong></div>
+            <div class="flex justify-between"><span class="text-slate-400">Fair Basis (F − S):</span> <strong id="fut-basis" class="text-slate-200">—</strong></div>
+            <div class="flex justify-between"><span class="text-slate-400">Put-Call Parity Check:</span> <strong id="pcp-check" class="text-emerald-300">—</strong></div>
+            <div class="flex justify-between"><span class="text-slate-400">Time Value (ATM Est.):</span> <strong id="fut-tv" class="text-slate-200">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ranked F&O Strategies + Payoff Chart -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div class="glass-card p-4 sm:p-5 lg:col-span-5 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-white">Best-Ranked F&amp;O Strategies for Your View</h3>
+            <p class="text-xs text-slate-400">Click any strategy to plot its exact profit/loss payoff at expiry.</p>
+          </div>
+          <div id="strategy-list" class="space-y-2"></div>
+        </div>
+
+        <div class="glass-card p-4 sm:p-5 lg:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Ticker (e.g., SBIN)</label>
-              <input id="c-ticker" required type="text" placeholder="SBIN" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white uppercase focus:border-sky-500 focus:outline-none" />
+              <h3 id="payoff-title" class="text-sm font-bold text-white">Expiry Payoff Diagram</h3>
+              <p id="payoff-sub" class="text-xs text-slate-400">Net Profit / Loss per lot at expiry across spot prices</p>
             </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Company Name</label>
-              <input id="c-name" required type="text" placeholder="State Bank of India" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Sector</label>
-              <select id="c-sector" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none">
-                <option value="Banking">Banking</option>
-                <option value="IT Services">IT Services</option>
-                <option value="Pharma">Pharma</option>
-                <option value="FMCG">FMCG</option>
-                <option value="Energy">Energy</option>
-                <option value="Telecom">Telecom</option>
-                <option value="Infra & Capex">Infra & Capex</option>
-                <option value="Power & Utilities">Power & Utilities</option>
-                <option value="Defence">Defence</option>
-                <option value="Auto">Auto</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Current LTP (₹)</label>
-              <input id="c-ltp" required type="number" step="0.01" min="0.1" placeholder="820" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">52W Low (₹)</label>
-              <input id="c-low" required type="number" step="0.01" min="0.1" placeholder="680" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">52W High (₹)</label>
-              <input id="c-high" required type="number" step="0.01" min="0.1" placeholder="912" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">P/E Ratio</label>
-              <input id="c-pe" required type="number" step="0.01" min="0.5" placeholder="10.8" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Dividend Yield (%)</label>
-              <input id="c-div" required type="number" step="0.01" min="0" value="1.5" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-[11px] font-medium text-slate-400 mb-1">Intraday Change (%)</label>
-              <input id="c-chg" required type="number" step="0.01" value="0.5" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none" />
-            </div>
-            <div class="sm:col-span-2 pt-1">
-              <button type="submit" class="w-full rounded-lg bg-gradient-to-r from-sky-500 to-emerald-500 py-2.5 text-xs font-bold text-slate-950 hover:opacity-95 transition">
-                Add Stock & Recalculate Rankings
-              </button>
-            </div>
-          </form>
+            <span id="payoff-badge" class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">—</span>
+          </div>
+          <div class="relative h-64"><canvas id="payoffChart"></canvas></div>
+          <div id="payoff-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Formulas Reference Card -->
+      <div class="glass-card p-4 sm:p-5 space-y-2">
+        <h3 class="text-sm font-bold text-white">Formulas Used in This F&amp;O Engine</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px] text-slate-300">
+          <div class="rounded-lg bg-slate-950/80 border border-slate-800 p-3">
+            <p class="font-semibold text-sky-400 mb-1">Black-Scholes-Merton</p>
+            <p class="font-mono text-[10px] text-slate-400">C = S·e^(-qT)·N(d1) − K·e^(-rT)·N(d2)</p>
+            <p class="mt-1 text-slate-500">Fair Call/Put price adjusted for dividend yield &amp; time.</p>
+          </div>
+          <div class="rounded-lg bg-slate-950/80 border border-slate-800 p-3">
+            <p class="font-semibold text-emerald-400 mb-1">Put-Call Parity</p>
+            <p class="font-mono text-[10px] text-slate-400">C − P = S·e^(-qT) − K·e^(-rT)</p>
+            <p class="mt-1 text-slate-500">Detects mispricing &amp; arbitrage consistency.</p>
+          </div>
+          <div class="rounded-lg bg-slate-950/80 border border-slate-800 p-3">
+            <p class="font-semibold text-amber-400 mb-1">Cost-of-Carry Futures</p>
+            <p class="font-mono text-[10px] text-slate-400">F = S · e^((r − q)·T)</p>
+            <p class="mt-1 text-slate-500">Compares fair futures vs. observed basis.</p>
+          </div>
+          <div class="rounded-lg bg-slate-950/80 border border-slate-800 p-3">
+            <p class="font-semibold text-violet-400 mb-1">1σ Expected Move</p>
+            <p class="font-mono text-[10px] text-slate-400">± S · IV · √(DTE / 365)</p>
+            <p class="mt-1 text-slate-500">68% probability trading range into expiry.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: GOVT & US DATA BLUEPRINT ==================== -->
-    <section id="tab-sources" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div class="glass-card p-4 space-y-1.5">
-          <span class="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">India Central Bank</span>
-          <h3 class="text-sm font-bold text-white">RBI DBIE (Data Warehouse)</h3>
-          <p class="text-xs text-slate-400">Official repo rate, SDF/MSF, CRR, 10Y G-Sec yield, forex reserves, banking credit growth, and balance of payments.</p>
-          <p class="text-[11px] font-mono text-sky-400 break-all">https://data.rbi.org.in</p>
+    <!-- ==================== TAB 3: BEGINNER'S GUIDE ==================== -->
+    <section id="tab-guide" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="glass-card p-5 space-y-2">
+          <h3 class="text-sm font-bold text-white">Understanding Stock Scores in Plain English</h3>
+          <ul class="text-xs text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
+            <li><strong>P/E Ratio:</strong> How many rupees you pay for ₹1 of yearly profit. Lower is usually cheaper.</li>
+            <li><strong>Dividend Yield:</strong> Yearly cash paid back to shareholders as a % of price. Higher adds safety.</li>
+            <li><strong>52-Week Trend:</strong> Where the stock sits between its lowest and highest price this year (near 80% = strong upward trend).</li>
+            <li><strong>India &amp; US Signals:</strong> Factors in RBI's 6.00% rate, GDP growth, USD/INR (₹93.55), oil ($90.67), and US 10Y yield (5.02%).</li>
+          </ul>
         </div>
-        <div class="glass-card p-4 space-y-1.5">
-          <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">India Exchange</span>
-          <h3 class="text-sm font-bold text-white">NSE India / NSE Clearing</h3>
-          <p class="text-xs text-slate-400">Daily Bhavcopy (OHLCV), FII/DII institutional flows, delivery %, India VIX, sector indices, and corporate actions.</p>
-          <p class="text-[11px] font-mono text-sky-400 break-all">https://www.nseindia.com/market-data</p>
+        <div class="glass-card p-5 space-y-2">
+          <h3 class="text-sm font-bold text-white">Understanding Option Greeks in Plain English</h3>
+          <ul class="text-xs text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
+            <li><strong>Delta (Δ):</strong> How much the option moves if the stock moves ₹1. (0.50 = moves ₹0.50).</li>
+            <li><strong>Gamma (Γ):</strong> How fast Delta speeds up when the market jumps.</li>
+            <li><strong>Theta (Θ):</strong> How much value a buyer <em>loses every single day</em> just from waiting.</li>
+            <li><strong>Vega (ν):</strong> How much the price jumps if fear/volatility (IV) rises by 1%.</li>
+          </ul>
         </div>
-        <div class="glass-card p-4 space-y-1.5">
-          <span class="rounded bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">India Govt Statistics</span>
-          <h3 class="text-sm font-bold text-white">MOSPI & eSankhyiki</h3>
-          <p class="text-xs text-slate-400">Official monthly CPI/WPI inflation, Index of Industrial Production (IIP), and quarterly GDP prints.</p>
-          <p class="text-[11px] font-mono text-sky-400 break-all">https://esankhyiki.mospi.gov.in</p>
-        </div>
-        <div class="glass-card p-4 space-y-1.5">
-          <span class="rounded bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300">India Regulator</span>
-          <h3 class="text-sm font-bold text-white">SEBI & Ministry of Finance</h3>
-          <p class="text-xs text-slate-400">Mutual fund/FPI flow disclosures, regulatory circulars, Union Budget capex allocations, and GST collections.</p>
-          <p class="text-[11px] font-mono text-sky-400 break-all">https://www.sebi.gov.in</p>
-        </div>
-        <div class="glass-card p-4 space-y-1.5">
-          <span class="rounded bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-300">US Govt / Fed</span>
-          <h3 class="text-sm font-bold text-white">FRED (Federal Reserve Bank of St. Louis)</h3>
-          <p class="text-xs text-slate-400">Free JSON API for US 10Y Treasury Yield (<code class="text-slate-300">DGS10</code>), Fed Funds Rate (<code class="text-slate-300">DFF</code>), US CPI, and DXY trade-weighted dollar.</p>
-          <p class="text-[11px] font-mono text-sky-400 break-all">https://fred.stlouisfed.org/series/DGS10</p>
-        </div>
-        <div class="glass-card p-4 space-y-1.5">
-          <span class="rounded bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-300">US Treasury & Markets</span>
-          <h3 class="text-sm font-bold text-white">U.S. Dept. of Treasury & Yahoo/Alpha Vantage</h3>
-          <p class="text-xs text-slate-400">Daily par yield curve CSV/XML, plus S&amp;P 500 (<code class="text-slate-300">^GSPC</code>), Nasdaq (<code class="text-slate-300">^IXIC</code>), Brent Crude (<code class="text-slate-300">BZ=F</code>), and USD/INR (<code class="text-slate-300">INR=X</code>).</p>
-          <p class="text-[11px] font-mono text-sky-400 break-all">https://home.treasury.gov</p>
-        </div>
-      </div>
-
-      <!-- Copyable Python Live Pipeline -->
-      <div class="glass-card p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-white">Live Python Prediction Pipeline (Run Locally)</h3>
-            <p class="text-xs text-slate-400">Pulls live NSE stocks, US indices, USD/INR, Brent crude, and FRED US 10Y yield to feed this scoring model automatically.</p>
-          </div>
-          <button id="copy-python-btn" class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/25 transition">
-            Copy Python Script
-          </button>
-        </div>
-        <pre id="python-code" class="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-4 text-[11px] leading-relaxed text-emerald-300 font-mono">import yfinance as yf
-import pandas as pd
-import requests
-
-# 1. Fetch live US macro & global spillover data (U.S. FRED CSV endpoint - no key needed)
-us10y_df = pd.read_csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10")
-us10y_latest = float(us10y_df.dropna().iloc[-1, 1])
-
-# 2. Fetch US market indices, FX, and Crude Oil
-macro = yf.download(["^GSPC", "^IXIC", "INR=X", "BZ=F"], period="1mo", progress=False)["Close"]
-nasdaq_1m = (macro["^IXIC"].iloc[-1] / macro["^IXIC"].iloc[0] - 1) * 100
-usdinr = float(macro["INR=X"].iloc[-1])
-brent = float(macro["BZ=F"].iloc[-1])
-
-# 3. NSE Stock Universe
-tickers = ["RELIANCE.NS", "TCS.NS", "INFY.NS", "HDFCBANK.NS", "ICICIBANK.NS",
-           "SUNPHARMA.NS", "ITC.NS", "BHARTIARTL.NS", "LT.NS", "NTPC.NS", "HAL.NS", "M&amp;M.NS"]
-
-rows = []
-for t in tickers:
-    tk = yf.Ticker(t)
-    info = tk.info
-    ltp = info.get("currentPrice") or info.get("regularMarketPrice")
-    lo, hi = info.get("fiftyTwoWeekLow"), info.get("fiftyTwoWeekHigh")
-    pe = info.get("trailingPE") or 25.0
-    div_y = (info.get("dividendYield") or 0) * 100
-    pos52 = ((ltp - lo) / max(hi - lo, 1)) * 100 if ltp and lo and hi else 50
-    val_score = max(15, min(95, 100 - (pe - 10) * 2.1 + min(div_y * 6, 20)))
-    mom_score = max(10, min(98, pos52))
-    rows.append({"Ticker": t.replace(".NS", ""), "LTP": ltp, "PE": round(pe, 2),
-                 "Div%": round(div_y, 2), "52W_Pos": round(pos52, 1),
-                 "Val_Score": round(val_score, 1), "Mom_Score": round(mom_score, 1)})
-
-df = pd.DataFrame(rows)
-df["Quick_Composite"] = (0.5 * df["Val_Score"] + 0.5 * df["Mom_Score"]).round(1)
-print(f"US 10Y: {us10y_latest:.2f}% | Nasdaq 1M: {nasdaq_1m:+.2f}% | USD/INR: {usdinr:.2f} | Brent: ${brent:.2f}")
-print(df.sort_values("Quick_Composite", ascending=False).to_string(index=False))</pre>
       </div>
     </section>
   </main>
@@ -501,88 +416,65 @@ print(df.sort_values("Quick_Composite", ascending=False).to_string(index=False))
         </div>
         <button id="close-modal-btn" class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800">Close</button>
       </div>
-
       <div class="grid grid-cols-3 gap-2 text-xs">
-        <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
-          <p class="text-slate-400 text-[10px]">LTP / 1D</p>
-          <p id="m-ltp" class="font-bold text-white mt-0.5">—</p>
-        </div>
-        <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
-          <p class="text-slate-400 text-[10px]">P/E · EPS</p>
-          <p id="m-pe" class="font-bold text-white mt-0.5">—</p>
-        </div>
-        <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
-          <p class="text-slate-400 text-[10px]">Div Yield</p>
-          <p id="m-div" class="font-bold text-white mt-0.5">—</p>
-        </div>
+        <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5"><p class="text-slate-400 text-[10px]">Price / 1D</p><p id="m-ltp" class="font-bold text-white mt-0.5">—</p></div>
+        <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5"><p class="text-slate-400 text-[10px]">P/E · EPS</p><p id="m-pe" class="font-bold text-white mt-0.5">—</p></div>
+        <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5"><p class="text-slate-400 text-[10px]">Dividend</p><p id="m-div" class="font-bold text-white mt-0.5">—</p></div>
       </div>
-
-      <div class="relative h-48">
-        <canvas id="modalChart"></canvas>
-      </div>
-
+      <div class="relative h-48"><canvas id="modalChart"></canvas></div>
       <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs space-y-1">
-        <p class="font-semibold text-slate-200">Why this outlook score?</p>
+        <p class="font-semibold text-slate-200">Plain-English Takeaway</p>
         <p id="m-rationale" class="text-slate-400 leading-relaxed">—</p>
       </div>
     </div>
   </div>
 
   <script>
-    // Verified Dec 28, 2026 live snapshot data (google_finance:get_finance_entity_info & RBI/FRED/TradingEconomics)
+    // Verified Dec 28, 2026 baseline snapshot (also auto-updates from ./data.json when hosted)
     const INITIAL_STOCKS = [
-      { ticker: 'RELIANCE', name: 'Reliance Industries Ltd', sector: 'Energy', ltp: 1230.40, chg: 0.13, pe: 20.28, eps: 60.68, divYield: 0.49, low52: 1152.20, high52: 1611.80, mcapCr: 1660160, indiaBase: 64, usBase: 55, rateSens: -0.4, inrSens: 0.2, oilSens: 0.5, nasdaqSens: 0.2 },
-      { ticker: 'TCS', name: 'Tata Consultancy Services Ltd', sector: 'IT Services', ltp: 2492.40, chg: 0.71, pe: 17.47, eps: 142.63, divYield: 2.65, low52: 1976.80, high52: 3350.00, mcapCr: 896170, indiaBase: 60, usBase: 76, rateSens: -0.3, inrSens: 0.9, oilSens: -0.1, nasdaqSens: 0.9 },
-      { ticker: 'INFY', name: 'Infosys Ltd', sector: 'IT Services', ltp: 1093.30, chg: 0.90, pe: 14.47, eps: 75.58, divYield: 4.66, low52: 980.40, high52: 1728.00, mcapCr: 452536, indiaBase: 59, usBase: 78, rateSens: -0.3, inrSens: 0.95, oilSens: -0.1, nasdaqSens: 0.9 },
-      { ticker: 'HDFCBANK', name: 'HDFC Bank Ltd', sector: 'Banking', ltp: 857.55, chg: -0.26, pe: 16.51, eps: 51.93, divYield: 1.52, low52: 669.20, high52: 1006.40, mcapCr: 657823, indiaBase: 66, usBase: 52, rateSens: -0.8, inrSens: -0.3, oilSens: -0.3, nasdaqSens: 0.2 },
-      { ticker: 'ICICIBANK', name: 'ICICI Bank Ltd', sector: 'Banking', ltp: 1646.00, chg: 0.98, pe: 20.21, eps: 81.45, divYield: 0.73, low52: 1187.60, high52: 1685.10, mcapCr: 1183095, indiaBase: 72, usBase: 54, rateSens: -0.7, inrSens: -0.3, oilSens: -0.3, nasdaqSens: 0.2 },
-      { ticker: 'SUNPHARMA', name: 'Sun Pharmaceutical Industries Ltd', sector: 'Pharma', ltp: 2149.00, chg: 0.87, pe: 46.98, eps: 45.74, divYield: 0.74, low52: 1583.70, high52: 2182.20, mcapCr: 515617, indiaBase: 68, usBase: 74, rateSens: 0.0, inrSens: 0.7, oilSens: -0.1, nasdaqSens: 0.2 },
-      { ticker: 'ITC', name: 'ITC Ltd', sector: 'FMCG', ltp: 297.20, chg: 0.24, pe: 19.72, eps: 15.07, divYield: 4.88, low52: 252.80, high52: 404.80, mcapCr: 370430, indiaBase: 65, usBase: 58, rateSens: -0.1, inrSens: -0.1, oilSens: -0.4, nasdaqSens: 0.0 },
-      { ticker: 'BHARTIARTL', name: 'Bharti Airtel Ltd', sector: 'Telecom', ltp: 1946.40, chg: 0.33, pe: 38.33, eps: 50.78, divYield: 1.23, low52: 1726.30, high52: 2172.90, mcapCr: 1164271, indiaBase: 74, usBase: 56, rateSens: -0.5, inrSens: -0.2, oilSens: -0.1, nasdaqSens: 0.1 },
-      { ticker: 'LT', name: 'Larsen & Toubro Ltd', sector: 'Infra & Capex', ltp: 4220.00, chg: 0.00, pe: 32.51, eps: 129.81, divYield: 0.90, low52: 3288.10, high52: 4440.00, mcapCr: 581248, indiaBase: 78, usBase: 58, rateSens: -0.6, inrSens: 0.1, oilSens: 0.2, nasdaqSens: 0.2 },
-      { ticker: 'NTPC', name: 'NTPC Ltd', sector: 'Power & Utilities', ltp: 319.00, chg: 0.89, pe: 10.40, eps: 30.66, divYield: 2.90, low52: 292.05, high52: 414.40, mcapCr: 309324, indiaBase: 75, usBase: 52, rateSens: -0.4, inrSens: -0.1, oilSens: -0.2, nasdaqSens: 0.0 },
-      { ticker: 'HAL', name: 'Hindustan Aeronautics Ltd', sector: 'Defence', ltp: 5645.00, chg: -0.58, pe: 39.38, eps: 143.36, divYield: 0.80, low52: 3479.10, high52: 5965.00, mcapCr: 377523, indiaBase: 82, usBase: 54, rateSens: -0.3, inrSens: -0.2, oilSens: -0.1, nasdaqSens: 0.1 },
-      { ticker: 'M&M', name: 'Mahindra & Mahindra Ltd', sector: 'Auto', ltp: 3452.00, chg: 0.29, pe: 19.97, eps: 172.83, divYield: 0.96, low52: 2744.30, high52: 3839.90, mcapCr: 413600, indiaBase: 71, usBase: 56, rateSens: -0.7, inrSens: -0.2, oilSens: -0.5, nasdaqSens: 0.1 }
+      { ticker: 'RELIANCE', name: 'Reliance Industries Ltd', sector: 'Energy', ltp: 1230.40, chg: 0.13, pe: 20.28, eps: 60.68, divYield: 0.49, low52: 1152.20, high52: 1611.80, indiaBase: 64, usBase: 55, rateSens: -0.4, inrSens: 0.2, oilSens: 0.5, nasdaqSens: 0.2 },
+      { ticker: 'TCS', name: 'Tata Consultancy Services Ltd', sector: 'IT Services', ltp: 2492.40, chg: 0.71, pe: 17.47, eps: 142.63, divYield: 2.65, low52: 1976.80, high52: 3350.00, indiaBase: 60, usBase: 76, rateSens: -0.3, inrSens: 0.9, oilSens: -0.1, nasdaqSens: 0.9 },
+      { ticker: 'INFY', name: 'Infosys Ltd', sector: 'IT Services', ltp: 1093.30, chg: 0.90, pe: 14.47, eps: 75.58, divYield: 4.66, low52: 980.40, high52: 1728.00, indiaBase: 59, usBase: 78, rateSens: -0.3, inrSens: 0.95, oilSens: -0.1, nasdaqSens: 0.9 },
+      { ticker: 'HDFCBANK', name: 'HDFC Bank Ltd', sector: 'Banking', ltp: 857.55, chg: -0.26, pe: 16.51, eps: 51.93, divYield: 1.52, low52: 669.20, high52: 1006.40, indiaBase: 66, usBase: 52, rateSens: -0.8, inrSens: -0.3, oilSens: -0.3, nasdaqSens: 0.2 },
+      { ticker: 'ICICIBANK', name: 'ICICI Bank Ltd', sector: 'Banking', ltp: 1646.00, chg: 0.98, pe: 20.21, eps: 81.45, divYield: 0.73, low52: 1187.60, high52: 1685.10, indiaBase: 72, usBase: 54, rateSens: -0.7, inrSens: -0.3, oilSens: -0.3, nasdaqSens: 0.2 },
+      { ticker: 'SUNPHARMA', name: 'Sun Pharmaceutical Industries Ltd', sector: 'Pharma', ltp: 2149.00, chg: 0.87, pe: 46.98, eps: 45.74, divYield: 0.74, low52: 1583.70, high52: 2182.20, indiaBase: 68, usBase: 74, rateSens: 0.0, inrSens: 0.7, oilSens: -0.1, nasdaqSens: 0.2 },
+      { ticker: 'ITC', name: 'ITC Ltd', sector: 'FMCG', ltp: 297.20, chg: 0.24, pe: 19.72, eps: 15.07, divYield: 4.88, low52: 252.80, high52: 404.80, indiaBase: 65, usBase: 58, rateSens: -0.1, inrSens: -0.1, oilSens: -0.4, nasdaqSens: 0.0 },
+      { ticker: 'BHARTIARTL', name: 'Bharti Airtel Ltd', sector: 'Telecom', ltp: 1946.40, chg: 0.33, pe: 38.33, eps: 50.78, divYield: 1.23, low52: 1726.30, high52: 2172.90, indiaBase: 74, usBase: 56, rateSens: -0.5, inrSens: -0.2, oilSens: -0.1, nasdaqSens: 0.1 },
+      { ticker: 'LT', name: 'Larsen & Toubro Ltd', sector: 'Infra & Capex', ltp: 4220.00, chg: 0.00, pe: 32.51, eps: 129.81, divYield: 0.90, low52: 3288.10, high52: 4440.00, indiaBase: 78, usBase: 58, rateSens: -0.6, inrSens: 0.1, oilSens: 0.2, nasdaqSens: 0.2 },
+      { ticker: 'NTPC', name: 'NTPC Ltd', sector: 'Power & Utilities', ltp: 319.00, chg: 0.89, pe: 10.40, eps: 30.66, divYield: 2.90, low52: 292.05, high52: 414.40, indiaBase: 75, usBase: 52, rateSens: -0.4, inrSens: -0.1, oilSens: -0.2, nasdaqSens: 0.0 },
+      { ticker: 'HAL', name: 'Hindustan Aeronautics Ltd', sector: 'Defence', ltp: 5645.00, chg: -0.58, pe: 39.38, eps: 143.36, divYield: 0.80, low52: 3479.10, high52: 5965.00, indiaBase: 82, usBase: 54, rateSens: -0.3, inrSens: -0.2, oilSens: -0.1, nasdaqSens: 0.1 },
+      { ticker: 'M&M', name: 'Mahindra & Mahindra Ltd', sector: 'Auto', ltp: 3452.00, chg: 0.29, pe: 19.97, eps: 172.83, divYield: 0.96, low52: 2744.30, high52: 3839.90, indiaBase: 71, usBase: 56, rateSens: -0.7, inrSens: -0.2, oilSens: -0.5, nasdaqSens: 0.1 }
     ];
 
-    const SECTOR_DEFAULTS = {
-      'Banking': { indiaBase: 67, usBase: 53, rateSens: -0.75, inrSens: -0.3, oilSens: -0.3, nasdaqSens: 0.2 },
-      'IT Services': { indiaBase: 60, usBase: 77, rateSens: -0.3, inrSens: 0.9, oilSens: -0.1, nasdaqSens: 0.9 },
-      'Pharma': { indiaBase: 68, usBase: 74, rateSens: 0.0, inrSens: 0.7, oilSens: -0.1, nasdaqSens: 0.2 },
-      'FMCG': { indiaBase: 65, usBase: 58, rateSens: -0.1, inrSens: -0.1, oilSens: -0.4, nasdaqSens: 0.0 },
-      'Energy': { indiaBase: 64, usBase: 55, rateSens: -0.4, inrSens: 0.2, oilSens: 0.5, nasdaqSens: 0.2 },
-      'Telecom': { indiaBase: 72, usBase: 56, rateSens: -0.5, inrSens: -0.2, oilSens: -0.1, nasdaqSens: 0.1 },
-      'Infra & Capex': { indiaBase: 76, usBase: 57, rateSens: -0.6, inrSens: 0.1, oilSens: 0.2, nasdaqSens: 0.2 },
-      'Power & Utilities': { indiaBase: 74, usBase: 52, rateSens: -0.4, inrSens: -0.1, oilSens: -0.2, nasdaqSens: 0.0 },
-      'Defence': { indiaBase: 80, usBase: 54, rateSens: -0.3, inrSens: -0.2, oilSens: -0.1, nasdaqSens: 0.1 },
-      'Auto': { indiaBase: 70, usBase: 56, rateSens: -0.7, inrSens: -0.2, oilSens: -0.5, nasdaqSens: 0.1 }
+    const SCENARIOS = {
+      base: { label: "Today's Market", spread: '2.24%', rateShock: 0, inrShock: 0, oilShock: 0, nasdaqShock: 0, indiaShock: 0 },
+      fed_hike: { label: 'US Raises Rates', spread: '1.99%', rateShock: 14, inrShock: 6, oilShock: 0, nasdaqShock: -10, indiaShock: -4 },
+      rbi_cut: { label: 'RBI Cuts Rates', spread: '1.99%', rateShock: -16, inrShock: 3, oilShock: 0, nasdaqShock: 2, indiaShock: 8 },
+      oil_spike: { label: 'Oil Jumps $105+', spread: '2.24%', rateShock: 6, inrShock: 7, oilShock: 18, nasdaqShock: -4, indiaShock: -6 },
+      weak_inr: { label: 'Rupee Falls (₹96+)', spread: '2.24%', rateShock: 2, inrShock: 16, oilShock: 4, nasdaqShock: 0, indiaShock: -3 }
     };
 
-    const SCENARIOS = {
-      base: { label: 'Base Case', spread: '224 bps', rateShock: 0, inrShock: 0, oilShock: 0, nasdaqShock: 0, indiaShock: 0 },
-      fed_hike: { label: 'Fed +25 bps', spread: '199 bps', rateShock: 14, inrShock: 6, oilShock: 0, nasdaqShock: -10, indiaShock: -4 },
-      rbi_cut: { label: 'RBI -25 bps', spread: '199 bps', rateShock: -16, inrShock: 3, oilShock: 0, nasdaqShock: 2, indiaShock: 8 },
-      oil_spike: { label: 'Brent $105+', spread: '224 bps', rateShock: 6, inrShock: 7, oilShock: 18, nasdaqShock: -4, indiaShock: -6 },
-      weak_inr: { label: 'USD/INR ₹96+', spread: '224 bps', rateShock: 2, inrShock: 16, oilShock: 4, nasdaqShock: 0, indiaShock: -3 }
+    const FNO_PRESETS = {
+      nifty: { spot: 25390.65, strike: 25400, iv: 14.5, div: 1.2, lot: 75, step: 50 },
+      icici: { spot: 1646.00, strike: 1650, iv: 22.0, div: 0.73, lot: 700, step: 10 },
+      infy: { spot: 1093.30, strike: 1100, iv: 24.5, div: 4.66, lot: 400, step: 10 },
+      reliance: { spot: 1230.40, strike: 1240, iv: 21.0, div: 0.49, lot: 500, step: 10 },
+      tcs: { spot: 2492.40, strike: 2500, iv: 20.5, div: 2.65, lot: 175, step: 20 }
     };
 
     let state = {
       stocks: JSON.parse(JSON.stringify(INITIAL_STOCKS)),
       scenario: 'base',
-      weights: { val: 30, mom: 25, ind: 25, us: 20 },
       search: '',
       sector: 'ALL',
       signal: 'ALL',
-      sort: 'score_desc'
+      sort: 'score_desc',
+      fnoView: 'bullish',
+      selectedStrat: 'bull_call_spread'
     };
 
-    let scoreChart = null;
-    let stackChart = null;
-    let modalChart = null;
-
-    function clamp(n, lo = 0, hi = 100) {
-      return Math.max(lo, Math.min(hi, n));
-    }
+    let scoreChart = null, modalChart = null, payoffChart = null;
+    const clamp = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -592,164 +484,89 @@ print(df.sort_values("Quick_Composite", ascending=False).to_string(index=False))
       window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function getNormalizedWeights() {
-      const sum = state.weights.val + state.weights.mom + state.weights.ind + state.weights.us;
-      if (sum <= 0) return { val: 0.25, mom: 0.25, ind: 0.25, us: 0.25 };
-      return {
-        val: state.weights.val / sum,
-        mom: state.weights.mom / sum,
-        ind: state.weights.ind / sum,
-        us: state.weights.us / sum
-      };
-    }
-
+    // ==================== STOCK SCORING ====================
     function scoreStock(s) {
       const sc = SCENARIOS[state.scenario];
-      const w = getNormalizedWeights();
-
       const range = Math.max(s.high52 - s.low52, 0.01);
-      const pos52 = clamp(((s.ltp - s.low52) / range) * 100, 0, 100);
-
-      // 1. Valuation & Dividend Yield (0-100)
-      const peScore = clamp(100 - (s.pe - 10) * 2.1, 10, 100);
-      const divBonus = clamp(s.divYield * 6, 0, 22);
-      const valScore = clamp(peScore * 0.85 + divBonus, 10, 99);
-
-      // 2. Price Momentum (0-100)
-      const intradayScore = clamp(50 + s.chg * 14, 15, 95);
-      const momScore = clamp(pos52 * 0.8 + intradayScore * 0.2, 5, 99);
-
-      // 3. India Macro & Policy (0-100)
+      const pos52 = clamp(((s.ltp - s.low52) / range) * 100);
+      const valScore = clamp(clamp(100 - (s.pe - 10) * 2.1, 10, 100) * 0.85 + clamp(s.divYield * 6, 0, 22), 10, 99);
+      const momScore = clamp(pos52 * 0.8 + clamp(50 + s.chg * 14, 15, 95) * 0.2, 5, 99);
       const indScore = clamp(s.indiaBase + sc.indiaShock + sc.rateShock * s.rateSens - sc.oilShock * Math.max(0, -s.oilSens), 10, 98);
-
-      // 4. US & Global Spillover (0-100)
       const usScore = clamp(s.usBase + sc.inrShock * s.inrSens + sc.nasdaqShock * s.nasdaqSens + sc.oilShock * s.oilSens, 10, 98);
-
-      const composite = Number((valScore * w.val + momScore * w.mom + indScore * w.ind + usScore * w.us).toFixed(1));
-      let signal = 'Neutral';
-      if (composite >= 65) signal = 'Outperform';
-      else if (composite < 48) signal = 'Underperform';
-
-      return {
-        ...s,
-        pos52: Number(pos52.toFixed(1)),
-        valScore: Number(valScore.toFixed(1)),
-        momScore: Number(momScore.toFixed(1)),
-        indScore: Number(indScore.toFixed(1)),
-        usScore: Number(usScore.toFixed(1)),
-        valContrib: Number((valScore * w.val).toFixed(1)),
-        momContrib: Number((momScore * w.mom).toFixed(1)),
-        indContrib: Number((indScore * w.ind).toFixed(1)),
-        usContrib: Number((usScore * w.us).toFixed(1)),
-        composite,
-        signal
-      };
+      const composite = Number((valScore * 0.30 + momScore * 0.25 + indScore * 0.25 + usScore * 0.20).toFixed(1));
+      const signal = composite >= 65 ? 'Outperform' : composite < 48 ? 'Underperform' : 'Neutral';
+      return { ...s, pos52: Number(pos52.toFixed(1)), valScore: Number(valScore.toFixed(1)), momScore: Number(momScore.toFixed(1)), indScore: Number(indScore.toFixed(1)), usScore: Number(usScore.toFixed(1)), composite, signal };
     }
 
-    function getFilteredAndSorted() {
-      const scored = state.stocks.map(scoreStock);
-      const q = state.search.trim().toLowerCase();
-      let list = scored.filter(s => {
-        if (q && !s.ticker.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
-        if (state.sector !== 'ALL' && s.sector !== state.sector) return false;
-        if (state.signal !== 'ALL' && s.signal !== state.signal) return false;
-        return true;
-      });
+    function signalBadge(signal) {
+      if (signal === 'Outperform') return '<span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">Stronger</span>';
+      if (signal === 'Underperform') return '<span class="rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">Be Careful</span>';
+      return '<span class="rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">Wait / Mixed</span>';
+    }
 
+    function populateSectors() {
+      const sel = document.getElementById('sector-filter');
+      const cur = sel.value;
+      const sectors = Array.from(new Set(state.stocks.map(s => s.sector))).sort();
+      sel.innerHTML = '<option value="ALL">All Sectors</option>' + sectors.map(sec => `<option value="${sec}">${sec}</option>`).join('');
+      if (sectors.includes(cur)) sel.value = cur;
+    }
+
+    function renderStocks() {
+      const all = state.stocks.map(scoreStock).sort((a, b) => b.composite - a.composite);
+      document.getElementById('kpi-outperform').textContent = all.filter(s => s.signal === 'Outperform').length;
+      document.getElementById('kpi-neutral').textContent = all.filter(s => s.signal === 'Neutral').length;
+      document.getElementById('kpi-underperform').textContent = all.filter(s => s.signal === 'Underperform').length;
+      document.getElementById('kpi-top-pick').textContent = all.length ? `Best today: ${all[0].ticker} (${all[0].composite})` : 'Best today: —';
+      document.getElementById('kpi-bottom-pick').textContent = all.length ? `Weakest: ${all[all.length - 1].ticker} (${all[all.length - 1].composite})` : 'Weakest: —';
+      document.getElementById('kpi-regime').textContent = SCENARIOS[state.scenario].label;
+      document.getElementById('kpi-spread').textContent = `IN–US 10Y Gap: ${SCENARIOS[state.scenario].spread}`;
+
+      const q = state.search.trim().toLowerCase();
+      let list = all.filter(s => (!q || s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)) && (state.sector === 'ALL' || s.sector === state.sector) && (state.signal === 'ALL' || s.signal === state.signal));
       const sorters = {
         score_desc: (a, b) => b.composite - a.composite,
         score_asc: (a, b) => a.composite - b.composite,
         pe_asc: (a, b) => a.pe - b.pe,
         div_desc: (a, b) => b.divYield - a.divYield,
-        pos52_desc: (a, b) => b.pos52 - a.pos52,
         chg_desc: (a, b) => b.chg - a.chg
       };
       list.sort(sorters[state.sort] || sorters.score_desc);
-      return { allScored: scored.sort((a, b) => b.composite - a.composite), list };
-    }
 
-    function populateSectorOptions() {
-      const sel = document.getElementById('sector-filter');
-      const current = sel.value;
-      const sectors = Array.from(new Set(state.stocks.map(s => s.sector))).sort();
-      sel.innerHTML = '<option value="ALL">All Sectors</option>' + sectors.map(sec => `<option value="${sec}">${sec}</option>`).join('');
-      if (sectors.includes(current)) sel.value = current;
-    }
-
-    function updateWeightLabels() {
-      const w = getNormalizedWeights();
-      document.getElementById('w-val-lbl').textContent = Math.round(w.val * 100) + '%';
-      document.getElementById('w-mom-lbl').textContent = Math.round(w.mom * 100) + '%';
-      document.getElementById('w-ind-lbl').textContent = Math.round(w.ind * 100) + '%';
-      document.getElementById('w-us-lbl').textContent = Math.round(w.us * 100) + '%';
-    }
-
-    function signalBadge(signal) {
-      if (signal === 'Outperform') return '<span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">Outperform</span>';
-      if (signal === 'Underperform') return '<span class="rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">Caution</span>';
-      return '<span class="rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">Neutral</span>';
-    }
-
-    function renderCharts(allScored) {
-      const labels = allScored.map(s => s.ticker);
-      const scores = allScored.map(s => s.composite);
-      const colors = allScored.map(s => s.composite >= 65 ? '#10b981' : s.composite < 48 ? '#f43f5e' : '#f59e0b');
+      const tbody = document.getElementById('stocks-tbody');
+      tbody.innerHTML = list.length ? list.map((s, idx) => {
+        const chgClass = s.chg > 0 ? 'text-emerald-400' : s.chg < 0 ? 'text-rose-400' : 'text-slate-400';
+        const scoreClass = s.composite >= 65 ? 'text-emerald-400' : s.composite < 48 ? 'text-rose-400' : 'text-amber-400';
+        const barColor = s.pos52 >= 65 ? 'bg-emerald-500' : s.pos52 < 35 ? 'bg-rose-500' : 'bg-sky-500';
+        return `<tr class="hover:bg-slate-800/40 transition cursor-pointer" data-inspect="${s.ticker}">
+          <td class="px-4 py-3 font-semibold text-slate-400">#${idx + 1}</td>
+          <td class="px-4 py-3"><div class="font-bold text-white">${s.ticker}</div><div class="text-[11px] text-slate-400">${s.sector}</div></td>
+          <td class="px-4 py-3 text-right font-semibold text-white">₹${s.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td class="px-4 py-3 text-right font-medium ${chgClass}">${s.chg >= 0 ? '+' : ''}${s.chg.toFixed(2)}%</td>
+          <td class="px-4 py-3 text-right text-slate-300">${s.pe.toFixed(1)}x</td>
+          <td class="px-4 py-3 text-right text-slate-300">${s.divYield.toFixed(2)}%</td>
+          <td class="px-4 py-3 min-w-[120px]"><div class="flex items-center gap-2"><div class="h-1.5 flex-1 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${barColor} rounded-full" style="width:${s.pos52}%"></div></div><span class="text-[10px] text-slate-400 w-9 text-right">${s.pos52}%</span></div></td>
+          <td class="px-4 py-3 text-right text-sm font-extrabold ${scoreClass}">${s.composite.toFixed(1)}</td>
+          <td class="px-4 py-3">${signalBadge(s.signal)}</td>
+          <td class="px-4 py-3 text-right"><button data-inspect="${s.ticker}" class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-700">See Why</button></td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">No stocks match your search.</td></tr>';
 
       if (scoreChart) scoreChart.destroy();
       scoreChart = new Chart(document.getElementById('scoreChart'), {
         type: 'bar',
         data: {
-          labels,
-          datasets: [{
-            label: 'Outlook Score',
-            data: scores,
-            backgroundColor: colors,
-            borderRadius: 6,
-            maxBarThickness: 28
-          }]
+          labels: all.map(s => s.ticker),
+          datasets: [{ data: all.map(s => s.composite), backgroundColor: all.map(s => s.composite >= 65 ? '#10b981' : s.composite < 48 ? '#f43f5e' : '#f59e0b'), borderRadius: 6, maxBarThickness: 28 }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           indexAxis: 'y',
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
-              borderWidth: 1,
-              callbacks: { label: ctx => `Score: ${ctx.parsed.x} / 100` }
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
             x: { min: 0, max: 100, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
             y: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { size: 10, weight: '600' } } }
-          }
-        }
-      });
-
-      if (stackChart) stackChart.destroy();
-      stackChart = new Chart(document.getElementById('stackChart'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { label: 'Valuation', data: allScored.map(s => s.valContrib), backgroundColor: '#38bdf8' },
-            { label: 'Momentum', data: allScored.map(s => s.momContrib), backgroundColor: '#10b981' },
-            { label: 'India Macro', data: allScored.map(s => s.indContrib), backgroundColor: '#f59e0b' },
-            { label: 'US Spillover', data: allScored.map(s => s.usContrib), backgroundColor: '#a78bfa' }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 10, font: { size: 10 } } },
-            tooltip: { backgroundColor: '#0f172a', borderColor: '#334155', borderWidth: 1 }
-          },
-          scales: {
-            x: { stacked: true, grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 9 } } },
-            y: { stacked: true, min: 0, max: 100, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
           }
         }
       });
@@ -760,288 +577,355 @@ print(df.sort_values("Quick_Composite", ascending=False).to_string(index=False))
       if (!s) return;
       document.getElementById('m-ticker').textContent = s.ticker;
       document.getElementById('m-name').textContent = `${s.name} · ${s.sector}`;
-      const badge = document.getElementById('m-signal');
-      badge.textContent = s.signal === 'Underperform' ? 'Caution' : s.signal;
-      badge.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-bold ' + (
-        s.signal === 'Outperform' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
-        s.signal === 'Underperform' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' :
-        'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-      );
+      const b = document.getElementById('m-signal');
+      b.textContent = s.signal === 'Outperform' ? 'Stronger' : s.signal === 'Underperform' ? 'Be Careful' : 'Wait / Mixed';
+      b.className = 'rounded-full px-2.5 py-0.5 text-[11px] font-bold ' + (s.signal === 'Outperform' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : s.signal === 'Underperform' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30');
       document.getElementById('m-ltp').textContent = `₹${s.ltp.toFixed(2)} (${s.chg >= 0 ? '+' : ''}${s.chg.toFixed(2)}%)`;
-      document.getElementById('m-pe').textContent = `${s.pe.toFixed(2)}x · ₹${(s.eps || (s.ltp / s.pe)).toFixed(1)}`;
+      document.getElementById('m-pe').textContent = `${s.pe.toFixed(1)}x · ₹${s.eps.toFixed(1)}`;
       document.getElementById('m-div').textContent = `${s.divYield.toFixed(2)}%`;
 
-      const sc = SCENARIOS[state.scenario];
-      const strengths = [];
-      if (s.valScore >= 65) strengths.push(`reasonable valuation (P/E ${s.pe.toFixed(1)}x, yield ${s.divYield.toFixed(2)}%)`);
-      if (s.momScore >= 65) strengths.push(`strong 52-week trend (${s.pos52}% of range)`);
-      if (s.indScore >= 70) strengths.push(`solid India macro/policy tailwind`);
-      if (s.usScore >= 70) strengths.push(`positive US/USD-INR exporter cushion`);
-      const risks = [];
-      if (s.valScore < 48) risks.push(`rich valuation (P/E ${s.pe.toFixed(1)}x)`);
-      if (s.momScore < 40) risks.push(`trading near 52-week lows (${s.pos52}%)`);
-      if (s.rateSens <= -0.6) risks.push(`sensitive to higher RBI/US rates`);
+      const notes = [];
+      if (s.valScore >= 65) notes.push(`attractively priced at ${s.pe.toFixed(1)}x earnings with ${s.divYield.toFixed(2)}% dividend`);
+      if (s.momScore >= 65) notes.push(`strong upward trend (${s.pos52}% of its 52-week range)`);
+      if (s.indScore >= 70) notes.push(`benefiting from India growth & policy spending`);
+      if (s.usScore >= 70) notes.push(`supported by US/rupee tailwinds`);
+      if (s.valScore < 48) notes.push(`expensive price-to-earnings (${s.pe.toFixed(1)}x), leaving less margin of safety`);
+      if (s.momScore < 40) notes.push(`trading close to its yearly low (${s.pos52}% of range)`);
+      document.getElementById('m-rationale').textContent = `${s.ticker} scores ${s.composite}/100 under "${SCENARIOS[state.scenario].label}". ` + (notes.length ? `It is ${notes.join(', ')}.` : 'Its signals are balanced across value, trend, and macro factors.');
 
-      document.getElementById('m-rationale').textContent =
-        `Under "${sc.label}", ${s.ticker} scores ${s.composite}/100 (${s.signal}). ` +
-        (strengths.length ? `Key drivers: ${strengths.join(', ')}. ` : '') +
-        (risks.length ? `Watchouts: ${risks.join(', ')}.` : 'Relatively balanced factor profile.');
-
-      const modal = document.getElementById('detail-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
+      const m = document.getElementById('detail-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
       if (modalChart) modalChart.destroy();
       modalChart = new Chart(document.getElementById('modalChart'), {
         type: 'bar',
+        data: { labels: ['Price Value', 'Trend', 'India Macro', 'US Signals'], datasets: [{ data: [s.valScore, s.momScore, s.indScore, s.usScore], backgroundColor: ['#38bdf8', '#10b981', '#f59e0b', '#a78bfa'], borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#e2e8f0' } } } }
+      });
+    }
+
+    // ==================== F&O QUANT ENGINE (BSM + GREEKS + COST-OF-CARRY) ====================
+    function normPDF(x) { return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI); }
+    function normCDF(x) {
+      const t = 1 / (1 + 0.2316419 * Math.abs(x));
+      const d = 0.3989423 * Math.exp(-x * x / 2);
+      const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+      return x > 0 ? 1 - p : p;
+    }
+
+    function bsm(S, K, T, r, q, sigma) {
+      const sqrtT = Math.sqrt(Math.max(T, 1 / 365));
+      const d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+      const d2 = d1 - sigma * sqrtT;
+      const eqT = Math.exp(-q * T);
+      const erT = Math.exp(-r * T);
+      const call = S * eqT * normCDF(d1) - K * erT * normCDF(d2);
+      const put = K * erT * normCDF(-d2) - S * eqT * normCDF(-d1);
+      const gamma = (eqT * normPDF(d1)) / (S * sigma * sqrtT);
+      const vega = (S * eqT * normPDF(d1) * sqrtT) / 100;
+      const callDelta = eqT * normCDF(d1);
+      const putDelta = -eqT * normCDF(-d1);
+      const callTheta = (-(S * eqT * normPDF(d1) * sigma) / (2 * sqrtT) - r * K * erT * normCDF(d2) + q * S * eqT * normCDF(d1)) / 365;
+      const putTheta = (-(S * eqT * normPDF(d1) * sigma) / (2 * sqrtT) + r * K * erT * normCDF(-d2) - q * S * eqT * normCDF(-d1)) / 365;
+      const callRho = (K * T * erT * normCDF(d2)) / 100;
+      const putRho = (-K * T * erT * normCDF(-d2)) / 100;
+      return {
+        call, put, gamma, vega,
+        callDelta, putDelta, callTheta, putTheta, callRho, putRho,
+        callProb: normCDF(d2) * 100,
+        putProb: normCDF(-d2) * 100,
+        pcpDiff: (call - put) - (S * eqT - K * erT)
+      };
+    }
+
+    function buildStrategies(S, K, T, r, q, sigma, lot, view) {
+      const ivPct = sigma * 100;
+      const expectedMove = S * sigma * Math.sqrt(T);
+      const width = Math.max(Math.round((expectedMove * 0.65) / 50) * 50, S > 5000 ? 150 : 20);
+      const kUp = K + width;
+      const kDn = Math.max(K - width, 1);
+
+      const cATM = bsm(S, K, T, r, q, sigma).call;
+      const pATM = bsm(S, K, T, r, q, sigma).put;
+      const cUp = bsm(S, kUp, T, r, q, sigma).call;
+      const pDn = bsm(S, kDn, T, r, q, sigma).put;
+      const cWing = bsm(S, K + width * 2, T, r, q, sigma).call;
+      const pWing = bsm(S, Math.max(K - width * 2, 1), T, r, q, sigma).put;
+
+      const list = [
+        {
+          id: 'bull_call_spread', name: 'Bull Call Spread', bias: 'bullish', risk: 'Defined Risk',
+          desc: `Buy ${K} CE · Sell ${kUp} CE (cuts Theta decay & cost)`,
+          score: (view === 'bullish' ? 88 : view === 'neutral' ? 46 : 18) + (ivPct > 18 ? 6 : 2),
+          payoff: x => (Math.max(x - K, 0) - Math.max(x - kUp, 0) - (cATM - cUp)) * lot,
+          maxLoss: `₹${Math.round((cATM - cUp) * lot).toLocaleString('en-IN')}`,
+          maxProfit: `₹${Math.round((width - (cATM - cUp)) * lot).toLocaleString('en-IN')}`,
+          breakeven: `₹${(K + (cATM - cUp)).toFixed(1)}`
+        },
+        {
+          id: 'long_call', name: 'Long Call (Buy CE)', bias: 'bullish', risk: 'Defined Risk',
+          desc: `Buy ${K} CE outright for strong upside breakout`,
+          score: (view === 'bullish' ? 79 : 22) + (ivPct < 16 ? 8 : -8),
+          payoff: x => (Math.max(x - K, 0) - cATM) * lot,
+          maxLoss: `₹${Math.round(cATM * lot).toLocaleString('en-IN')}`,
+          maxProfit: 'Unlimited',
+          breakeven: `₹${(K + cATM).toFixed(1)}`
+        },
+        {
+          id: 'iron_condor', name: 'Iron Condor (Range Income)', bias: 'neutral', risk: 'Defined Risk',
+          desc: `Sell ${kDn} PE / ${kUp} CE · Buy ${Math.max(kDn - width, 1)} PE / ${kUp + width} CE`,
+          score: (view === 'neutral' ? 88 : 42) + (ivPct > 16 ? 7 : -3),
+          payoff: x => {
+            const credit = (pDn - pWing) + (cUp - cWing);
+            const lossPut = Math.max(kDn - x, 0) - Math.max(Math.max(kDn - width, 1) - x, 0);
+            const lossCall = Math.max(x - kUp, 0) - Math.max(x - (kUp + width), 0);
+            return (credit - lossPut - lossCall) * lot;
+          },
+          maxLoss: `₹${Math.round((width - ((pDn - pWing) + (cUp - cWing))) * lot).toLocaleString('en-IN')}`,
+          maxProfit: `₹${Math.round(((pDn - pWing) + (cUp - cWing)) * lot).toLocaleString('en-IN')}`,
+          breakeven: `₹${(kDn - ((pDn - pWing) + (cUp - cWing))).toFixed(0)}–${(kUp + ((pDn - pWing) + (cUp - cWing))).toFixed(0)}`
+        },
+        {
+          id: 'short_straddle', name: 'Short Straddle (Pro Only)', bias: 'neutral', risk: 'Unlimited Risk',
+          desc: `Sell ${K} CE + Sell ${K} PE (profits from time decay)`,
+          score: (view === 'neutral' ? 74 : 20) + (ivPct > 18 ? 8 : -6),
+          payoff: x => ((cATM + pATM) - Math.abs(x - K)) * lot,
+          maxLoss: 'Unlimited',
+          maxProfit: `₹${Math.round((cATM + pATM) * lot).toLocaleString('en-IN')}`,
+          breakeven: `₹${(K - (cATM + pATM)).toFixed(0)}–${(K + (cATM + pATM)).toFixed(0)}`
+        },
+        {
+          id: 'bear_put_spread', name: 'Bear Put Spread', bias: 'bearish', risk: 'Defined Risk',
+          desc: `Buy ${K} PE · Sell ${kDn} PE (cheaper downside play)`,
+          score: (view === 'bearish' ? 88 : view === 'neutral' ? 44 : 18) + (ivPct > 18 ? 6 : 2),
+          payoff: x => (Math.max(K - x, 0) - Math.max(kDn - x, 0) - (pATM - pDn)) * lot,
+          maxLoss: `₹${Math.round((pATM - pDn) * lot).toLocaleString('en-IN')}`,
+          maxProfit: `₹${Math.round((width - (pATM - pDn)) * lot).toLocaleString('en-IN')}`,
+          breakeven: `₹${(K - (pATM - pDn)).toFixed(1)}`
+        },
+        {
+          id: 'long_put', name: 'Long Put (Buy PE)', bias: 'bearish', risk: 'Defined Risk',
+          desc: `Buy ${K} PE outright for sharp sell-off hedge`,
+          score: (view === 'bearish' ? 79 : 22) + (ivPct < 16 ? 8 : -8),
+          payoff: x => (Math.max(K - x, 0) - pATM) * lot,
+          maxLoss: `₹${Math.round(pATM * lot).toLocaleString('en-IN')}`,
+          maxProfit: `₹${Math.round((K - pATM) * lot).toLocaleString('en-IN')}`,
+          breakeven: `₹${(K - pATM).toFixed(1)}`
+        }
+      ];
+
+      list.forEach(st => st.score = clamp(st.score, 10, 96));
+      list.sort((a, b) => b.score - a.score);
+      return { list, expectedMove };
+    }
+
+    function renderFnO() {
+      const S = Math.max(parseFloat(document.getElementById('fno-spot').value) || 25390.65, 1);
+      const K = Math.max(parseFloat(document.getElementById('fno-strike').value) || 25400, 1);
+      const dte = Math.max(parseFloat(document.getElementById('fno-dte').value) || 14, 1);
+      const ivPct = Math.max(parseFloat(document.getElementById('fno-iv').value) || 14.5, 1);
+      const rPct = Math.max(parseFloat(document.getElementById('fno-rate').value) || 6.0, 0);
+      const qPct = Math.max(parseFloat(document.getElementById('fno-div').value) || 0, 0);
+      const lot = Math.max(parseInt(document.getElementById('fno-lot').value, 10) || 1, 1);
+      const mktFutRaw = parseFloat(document.getElementById('fno-mkt-fut').value);
+
+      const T = dte / 365, r = rPct / 100, q = qPct / 100, sigma = ivPct / 100;
+      const g = bsm(S, K, T, r, q, sigma);
+      const fairFut = S * Math.exp((r - q) * T);
+      const basis = fairFut - S;
+      const expectedMove = S * sigma * Math.sqrt(T);
+
+      document.getElementById('bs-call-price').textContent = `₹${g.call.toFixed(2)}`;
+      document.getElementById('bs-call-prob').textContent = `ITM Prob: ${g.callProb.toFixed(1)}%`;
+      document.getElementById('bs-call-delta').textContent = g.callDelta.toFixed(3);
+      document.getElementById('bs-call-gamma').textContent = g.gamma.toFixed(5);
+      document.getElementById('bs-call-theta').textContent = `₹${g.callTheta.toFixed(2)}`;
+      document.getElementById('bs-call-vega').textContent = `₹${g.vega.toFixed(2)}`;
+      document.getElementById('bs-call-rho').textContent = `₹${g.callRho.toFixed(2)}`;
+      document.getElementById('bs-call-intr').textContent = `₹${Math.max(S - K, 0).toFixed(2)}`;
+
+      document.getElementById('bs-put-price').textContent = `₹${g.put.toFixed(2)}`;
+      document.getElementById('bs-put-prob').textContent = `ITM Prob: ${g.putProb.toFixed(1)}%`;
+      document.getElementById('bs-put-delta').textContent = g.putDelta.toFixed(3);
+      document.getElementById('bs-put-gamma').textContent = g.gamma.toFixed(5);
+      document.getElementById('bs-put-theta').textContent = `₹${g.putTheta.toFixed(2)}`;
+      document.getElementById('bs-put-vega').textContent = `₹${g.vega.toFixed(2)}`;
+      document.getElementById('bs-put-rho').textContent = `₹${g.putRho.toFixed(2)}`;
+      document.getElementById('bs-put-intr').textContent = `₹${Math.max(K - S, 0).toFixed(2)}`;
+
+      document.getElementById('fut-fair-val').textContent = `₹${fairFut.toFixed(2)}`;
+      document.getElementById('fut-move').textContent = `±₹${expectedMove.toFixed(0)} (±${((expectedMove / S) * 100).toFixed(2)}%)`;
+      document.getElementById('fut-range').textContent = `₹${(S - expectedMove).toFixed(0)} – ₹${(S + expectedMove).toFixed(0)}`;
+      document.getElementById('fut-basis').textContent = `${basis >= 0 ? '+' : ''}₹${basis.toFixed(2)}`;
+      document.getElementById('pcp-check').textContent = Math.abs(g.pcpDiff) < 0.01 ? 'Exact ✓' : `Δ ₹${g.pcpDiff.toFixed(2)}`;
+      document.getElementById('fut-tv').textContent = `₹${(g.call - Math.max(S - K, 0)).toFixed(2)}`;
+
+      const badge = document.getElementById('fut-signal-badge');
+      if (!isNaN(mktFutRaw) && mktFutRaw > 0) {
+        const mis = mktFutRaw - fairFut;
+        badge.textContent = mis > S * 0.001 ? 'Trading Rich' : mis < -S * 0.001 ? 'Trading Cheap' : 'Fairly Priced';
+      } else {
+        badge.textContent = basis >= 0 ? 'Normal Contango' : 'Backwardation';
+      }
+
+      const { list } = buildStrategies(S, K, T, r, q, sigma, lot, state.fnoView);
+      if (!list.find(x => x.id === state.selectedStrat)) state.selectedStrat = list[0].id;
+
+      document.getElementById('strategy-list').innerHTML = list.map((st, idx) => {
+        const active = st.id === state.selectedStrat;
+        return `<button data-strat="${st.id}" class="w-full text-left rounded-xl border p-3 transition ${active ? 'border-sky-500/60 bg-sky-500/10' : 'border-slate-800 bg-slate-900/50 hover:border-slate-600'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white">${idx === 0 ? '★ ' : ''}${st.name}</span>
+            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${st.score >= 75 ? 'bg-emerald-500/20 text-emerald-300' : st.score >= 45 ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'}">${st.score}/100</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">${st.desc}</p>
+        </button>`;
+      }).join('');
+
+      const sel = list.find(x => x.id === state.selectedStrat) || list[0];
+      document.getElementById('payoff-title').textContent = `${sel.name} — Expiry Payoff`;
+      document.getElementById('payoff-sub').textContent = sel.desc;
+      document.getElementById('payoff-badge').textContent = sel.risk;
+      document.getElementById('payoff-badge').className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-bold ' + (sel.risk === 'Defined Risk' ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300' : 'border-rose-500/30 bg-rose-500/15 text-rose-300');
+
+      const minX = Math.max(S - expectedMove * 2.2, S * 0.65);
+      const maxX = S + expectedMove * 2.2;
+      const steps = 28;
+      const xs = [], ys = [];
+      for (let i = 0; i <= steps; i++) {
+        const px = minX + ((maxX - minX) * i) / steps;
+        xs.push(Math.round(px));
+        ys.push(Math.round(sel.payoff(px)));
+      }
+
+      if (payoffChart) payoffChart.destroy();
+      payoffChart = new Chart(document.getElementById('payoffChart'), {
+        type: 'line',
         data: {
-          labels: ['Valuation', 'Momentum', 'India Macro', 'US Spillover'],
+          labels: xs.map(x => '₹' + x.toLocaleString('en-IN')),
           datasets: [{
-            label: 'Sub-score (0–100)',
-            data: [s.valScore, s.momScore, s.indScore, s.usScore],
-            backgroundColor: ['#38bdf8', '#10b981', '#f59e0b', '#a78bfa'],
-            borderRadius: 6
+            label: 'P&L at Expiry (₹)',
+            data: ys,
+            borderWidth: 2.5,
+            pointRadius: 0,
+            fill: true,
+            borderColor: '#38bdf8',
+            backgroundColor: ctx => {
+              const y = ctx.parsed && ctx.parsed.y;
+              return y < 0 ? 'rgba(244,63,94,0.18)' : 'rgba(16,185,129,0.18)';
+            },
+            segment: {
+              borderColor: ctx => (ctx.p1.parsed.y >= 0 ? '#10b981' : '#f43f5e')
+            }
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: c => `P&L: ₹${c.parsed.y.toLocaleString('en-IN')}` } }
+          },
           scales: {
-            y: { min: 0, max: 100, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-            x: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 7, font: { size: 10 } }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => '₹' + (v / 1000).toFixed(0) + 'k' }, grid: { color: '#1e293b' } }
           }
         }
       });
+
+      document.getElementById('payoff-stats').innerHTML = `
+        <div class="rounded-lg bg-slate-900 border border-slate-800 p-2"><p class="text-slate-400 text-[10px]">Max Profit</p><p class="font-bold text-emerald-400">${sel.maxProfit}</p></div>
+        <div class="rounded-lg bg-slate-900 border border-slate-800 p-2"><p class="text-slate-400 text-[10px]">Max Loss</p><p class="font-bold text-rose-400">${sel.maxLoss}</p></div>
+        <div class="rounded-lg bg-slate-900 border border-slate-800 p-2"><p class="text-slate-400 text-[10px]">Breakeven</p><p class="font-bold text-white">${sel.breakeven}</p></div>
+        <div class="rounded-lg bg-slate-900 border border-slate-800 p-2"><p class="text-slate-400 text-[10px]">Lot Size</p><p class="font-bold text-sky-300">${lot} units</p></div>
+      `;
     }
 
-    function render() {
-      updateWeightLabels();
-      const { allScored, list } = getFilteredAndSorted();
-
-      // KPIs
-      const out = allScored.filter(s => s.signal === 'Outperform');
-      const neu = allScored.filter(s => s.signal === 'Neutral');
-      const und = allScored.filter(s => s.signal === 'Underperform');
-      document.getElementById('kpi-outperform').textContent = out.length;
-      document.getElementById('kpi-neutral').textContent = neu.length;
-      document.getElementById('kpi-underperform').textContent = und.length;
-      document.getElementById('kpi-top-pick').textContent = allScored.length ? `Top: ${allScored[0].ticker} (${allScored[0].composite})` : 'Top: —';
-      document.getElementById('kpi-bottom-pick').textContent = allScored.length ? `Weakest: ${allScored[allScored.length - 1].ticker} (${allScored[allScored.length - 1].composite})` : 'Weakest: —';
-      document.getElementById('kpi-regime').textContent = SCENARIOS[state.scenario].label;
-      document.getElementById('kpi-spread').textContent = `IN–US 10Y Spread: ${SCENARIOS[state.scenario].spread}`;
-
-      // Table
-      const tbody = document.getElementById('stocks-tbody');
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">No stocks match your current filters.</td></tr>';
-      } else {
-        tbody.innerHTML = list.map((s, idx) => {
-          const chgClass = s.chg > 0 ? 'text-emerald-400' : s.chg < 0 ? 'text-rose-400' : 'text-slate-400';
-          const scoreClass = s.composite >= 65 ? 'text-emerald-400' : s.composite < 48 ? 'text-rose-400' : 'text-amber-400';
-          const barColor = s.pos52 >= 65 ? 'bg-emerald-500' : s.pos52 < 35 ? 'bg-rose-500' : 'bg-sky-500';
-          return `
-            <tr class="hover:bg-slate-800/40 transition cursor-pointer" data-inspect="${s.ticker}">
-              <td class="px-4 py-3 font-semibold text-slate-400">#${idx + 1}</td>
-              <td class="px-4 py-3">
-                <div class="font-bold text-white">${s.ticker}</div>
-                <div class="text-[11px] text-slate-400">${s.sector}</div>
-              </td>
-              <td class="px-4 py-3 text-right font-semibold text-white">₹${s.ltp.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-              <td class="px-4 py-3 text-right font-medium ${chgClass}">${s.chg >= 0 ? '+' : ''}${s.chg.toFixed(2)}%</td>
-              <td class="px-4 py-3 text-right text-slate-300">${s.pe.toFixed(1)}x</td>
-              <td class="px-4 py-3 text-right text-slate-300">${s.divYield.toFixed(2)}%</td>
-              <td class="px-4 py-3 min-w-[120px]">
-                <div class="flex items-center gap-2">
-                  <div class="h-1.5 flex-1 rounded-full bg-slate-800 overflow-hidden">
-                    <div class="h-full ${barColor} rounded-full" style="width:${s.pos52}%"></div>
-                  </div>
-                  <span class="text-[10px] text-slate-400 w-9 text-right">${s.pos52}%</span>
-                </div>
-              </td>
-              <td class="px-4 py-3 text-right text-sm font-extrabold ${scoreClass}">${s.composite.toFixed(1)}</td>
-              <td class="px-4 py-3">${signalBadge(s.signal)}</td>
-              <td class="px-4 py-3 text-right">
-                <button data-inspect="${s.ticker}" class="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-700">View</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      renderCharts(allScored);
-    }
-
-    function downloadTextFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Python script copied to clipboard!')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast('Python script copied to clipboard!'); } catch (e) { showToast('Select & copy the code manually.'); }
-      ta.remove();
-    }
-
-    // Event Wiring
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById('tab-' + target).classList.remove('hidden');
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.className = 'tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm text-slate-400 hover:text-slate-200 border border-transparent';
-        });
-        btn.className = 'tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm bg-sky-500/15 text-sky-300 border border-sky-500/30';
-        if (target === 'dashboard') render();
+    // ==================== WIRING ====================
+    function switchTab(target) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + target).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = b.dataset.tab === target
+          ? 'tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm bg-sky-500/15 text-sky-300 border border-sky-500/30'
+          : 'tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm text-slate-400 hover:text-slate-200 border border-transparent';
       });
-    });
+      if (target === 'stocks') renderStocks();
+      if (target === 'fno') renderFnO();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('jump-fno-btn').addEventListener('click', () => switchTab('fno'));
 
     document.querySelectorAll('.scenario-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.scenario = btn.dataset.scenario;
         document.querySelectorAll('.scenario-btn').forEach(b => {
-          b.className = 'scenario-btn rounded-lg border px-2.5 py-1 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500';
+          b.className = b === btn
+            ? 'scenario-btn rounded-lg border px-3 py-1.5 text-xs font-semibold transition border-sky-500/50 bg-sky-500/20 text-sky-200'
+            : 'scenario-btn rounded-lg border px-3 py-1.5 text-xs font-medium transition border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-500';
         });
-        btn.className = 'scenario-btn rounded-lg border px-2.5 py-1 text-xs font-medium transition border-sky-500/50 bg-sky-500/20 text-sky-200';
-        render();
-        showToast(`Scenario switched: ${SCENARIOS[state.scenario].label}`);
+        renderStocks();
+        showToast(`Market test: ${SCENARIOS[state.scenario].label}`);
       });
     });
 
-    ['val', 'mom', 'ind', 'us'].forEach(k => {
-      document.getElementById('w-' + k).addEventListener('input', e => {
-        state.weights[k] = Number(e.target.value);
-        render();
-      });
-    });
-
-    document.getElementById('search-input').addEventListener('input', e => { state.search = e.target.value; render(); });
-    document.getElementById('sector-filter').addEventListener('change', e => { state.sector = e.target.value; render(); });
-    document.getElementById('signal-filter').addEventListener('change', e => { state.signal = e.target.value; render(); });
-    document.getElementById('sort-select').addEventListener('change', e => { state.sort = e.target.value; render(); });
-
+    document.getElementById('search-input').addEventListener('input', e => { state.search = e.target.value; renderStocks(); });
+    document.getElementById('sector-filter').addEventListener('change', e => { state.sector = e.target.value; renderStocks(); });
+    document.getElementById('signal-filter').addEventListener('change', e => { state.signal = e.target.value; renderStocks(); });
+    document.getElementById('sort-select').addEventListener('change', e => { state.sort = e.target.value; renderStocks(); });
     document.getElementById('stocks-tbody').addEventListener('click', e => {
-      const target = e.target.closest('[data-inspect]');
-      if (target) openModal(target.dataset.inspect);
+      const t = e.target.closest('[data-inspect]');
+      if (t) openModal(t.dataset.inspect);
     });
-
     document.getElementById('close-modal-btn').addEventListener('click', () => {
-      const modal = document.getElementById('detail-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    });
-    document.getElementById('detail-modal').addEventListener('click', e => {
-      if (e.target.id === 'detail-modal') {
-        e.target.classList.add('hidden');
-        e.target.classList.remove('flex');
-      }
+      document.getElementById('detail-modal').classList.add('hidden');
+      document.getElementById('detail-modal').classList.remove('flex');
     });
 
-    document.getElementById('custom-stock-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const ticker = document.getElementById('c-ticker').value.trim().toUpperCase();
-      const name = document.getElementById('c-name').value.trim();
-      const sector = document.getElementById('c-sector').value;
-      const ltp = parseFloat(document.getElementById('c-ltp').value);
-      const low52 = parseFloat(document.getElementById('c-low').value);
-      const high52 = parseFloat(document.getElementById('c-high').value);
-      const pe = parseFloat(document.getElementById('c-pe').value);
-      const divYield = parseFloat(document.getElementById('c-div').value) || 0;
-      const chg = parseFloat(document.getElementById('c-chg').value) || 0;
-
-      if (!ticker || high52 <= low52 || ltp <= 0 || pe <= 0) {
-        showToast('Ensure 52W High > 52W Low, LTP > 0, and P/E > 0.');
-        return;
-      }
-
-      const defaults = SECTOR_DEFAULTS[sector] || SECTOR_DEFAULTS['Banking'];
-      const newStock = { ticker, name, sector, ltp, chg, pe, eps: ltp / pe, divYield, low52, high52, mcapCr: 0, ...defaults };
-      const idx = state.stocks.findIndex(x => x.ticker === ticker);
-      if (idx >= 0) state.stocks[idx] = newStock;
-      else state.stocks.push(newStock);
-
-      populateSectorOptions();
-      render();
-      e.target.reset();
-      document.getElementById('c-div').value = '1.5';
-      document.getElementById('c-chg').value = '0.5';
-      showToast(`${ticker} added & scored in Signals Dashboard!`);
+    document.querySelectorAll('.fno-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = FNO_PRESETS[btn.dataset.preset];
+        document.getElementById('fno-spot').value = p.spot;
+        document.getElementById('fno-strike').value = p.strike;
+        document.getElementById('fno-strike').step = p.step;
+        document.getElementById('fno-iv').value = p.iv;
+        document.getElementById('fno-div').value = p.div;
+        document.getElementById('fno-lot').value = p.lot;
+        document.getElementById('fno-mkt-fut').value = '';
+        document.querySelectorAll('.fno-preset').forEach(b => {
+          b.className = b === btn
+            ? 'fno-preset rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-300'
+            : 'fno-preset rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-300';
+        });
+        renderFnO();
+      });
     });
 
-    document.getElementById('export-csv-btn').addEventListener('click', () => {
-      const { allScored } = getFilteredAndSorted();
-      const header = 'Rank,Ticker,Company,Sector,LTP_INR,Change_Pct,PE,DivYield_Pct,Pos52W_Pct,ValuationScore,MomentumScore,IndiaMacroScore,USSpilloverScore,CompositeScore,Signal\n';
-      const rows = allScored.map((s, i) => [i + 1, s.ticker, `"${s.name}"`, `"${s.sector}"`, s.ltp, s.chg, s.pe, s.divYield, s.pos52, s.valScore, s.momScore, s.indScore, s.usScore, s.composite, s.signal].join(',')).join('\n');
-      downloadTextFile(`indiapulse_scores_${state.scenario}.csv`, header + rows, 'text/csv');
-      showToast('CSV exported successfully!');
+    document.querySelectorAll('.fno-view').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fnoView = btn.dataset.view;
+        document.querySelectorAll('.fno-view').forEach(b => {
+          b.className = 'fno-view flex-1 rounded-lg border py-1.5 text-xs font-medium transition border-slate-700 bg-slate-800 text-slate-300';
+        });
+        const activeCls = state.fnoView === 'bullish' ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-300' : state.fnoView === 'bearish' ? 'border-rose-500/50 bg-rose-500/20 text-rose-300' : 'border-amber-500/50 bg-amber-500/20 text-amber-300';
+        btn.className = 'fno-view flex-1 rounded-lg border py-1.5 text-xs font-semibold transition ' + activeCls;
+        renderFnO();
+      });
     });
 
-    document.getElementById('export-json-btn').addEventListener('click', () => {
-      const { allScored } = getFilteredAndSorted();
-      downloadTextFile(`indiapulse_scores_${state.scenario}.json`, JSON.stringify({ snapshot: '2026-12-28', scenario: state.scenario, weights: state.weights, results: allScored }, null, 2), 'application/json');
-      showToast('JSON snapshot downloaded!');
+    ['fno-spot', 'fno-strike', 'fno-dte', 'fno-iv', 'fno-rate', 'fno-div', 'fno-lot', 'fno-mkt-fut'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderFnO);
     });
 
-    document.getElementById('reset-weights-btn').addEventListener('click', () => {
-      state.stocks = JSON.parse(JSON.stringify(INITIAL_STOCKS));
-      state.weights = { val: 30, mom: 25, ind: 25, us: 20 };
-      state.scenario = 'base';
-      document.getElementById('w-val').value = 30;
-      document.getElementById('w-mom').value = 25;
-      document.getElementById('w-ind').value = 25;
-      document.getElementById('w-us').value = 20;
-      populateSectorOptions();
-      render();
-      showToast('Reset to default Dec 28, 2026 universe & weights.');
+    document.getElementById('strategy-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-strat]');
+      if (!btn) return;
+      state.selectedStrat = btn.dataset.strat;
+      renderFnO();
     });
 
-    document.getElementById('copy-python-btn').addEventListener('click', () => {
-      copyText(document.getElementById('python-code').textContent);
-    });
-
-    async function loadLiveData() {
-      try {
-        const res = await fetch('./data.json?t=' + Date.now());
-        if (!res.ok) return;
-        const live = await res.json();
-        if (Array.isArray(live.stocks) && live.stocks.length) {
-          live.stocks.forEach(ls => {
-            const idx = state.stocks.findIndex(s => s.ticker === ls.ticker);
-            if (idx >= 0) {
-              state.stocks[idx] = { ...state.stocks[idx], ...ls };
-            }
-          });
-        }
-        render();
-        if (live.updated_at) showToast(`Live data loaded (${live.updated_at})`);
-      } catch (e) {
-        // Silently keep built-in snapshot if offline or data.json not yet generated
-      }
-    }
-
-    // Init
-    populateSectorOptions();
-    render();
-    loadLiveData();
+    populateSectors();
+    renderStocks();
   </script>
 </body>
 </html>
