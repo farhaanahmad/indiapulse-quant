@@ -1,362 +1,364 @@
 {
-  "updated_at": "29 Dec 2026, 19:45 IST",
+  "updated_at": "29 Dec 2026, 21:42 IST",
   "next_session": "Wed, 30 Dec 2026",
   "stats": {
-    "nse_count": 50,
-    "bse_exclusive_count": 5060,
-    "total_scanned": 5110,
-    "liquid_passed": 47,
-    "deep_analyzed": 25,
+    "nse_count": 2633,
+    "bse_exclusive_count": 3439,
+    "total_scanned": 6072,
+    "liquid_passed": 1133,
+    "deep_analyzed": 40,
     "final_picks": 10,
-    "runtime_sec": 114.6
+    "runtime_sec": 393.6
   },
   "macro": {
     "nifty_chg": -0.46,
-    "sp500_chg": -0.16,
-    "nasdaq_chg": -0.38,
+    "sp500_chg": -0.31,
+    "nasdaq_chg": -0.29,
     "usdinr": 93.57,
     "usdinr_chg": 0.79,
-    "brent": 88.24,
+    "brent": 88.08,
     "us10y": 5.06
   },
   "picks": [
     {
-      "ticker": "DIVISLAB",
+      "rank": 1,
+      "ticker": "SYNCOMF",
       "exchange": "NSE",
-      "name": "DIVISLAB",
+      "name": "Syncom Formulations (India) Limited",
       "sector": "Indian Equities",
-      "tag": "Momentum Pick",
+      "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
-      "score": 60,
-      "ltp": 13253.0,
-      "chg": 2.31,
-      "ret_5d": 5.18,
-      "vol_ratio": 1.52,
-      "turnover_cr": 708.71,
-      "rsi": 72.9,
+      "score": 56,
+      "ltp": 32.21,
+      "chg": 12.54,
+      "ret_5d": 10.31,
+      "vol_ratio": 3.85,
+      "turnover_cr": 181.3,
+      "rsi": 63.1,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 12601.0,
-      "resistance": 13280.0,
+      "support": 28.5,
+      "resistance": 32.6,
       "high_52": null,
       "low_52": null,
-      "reason": "Closed +2.31% with 93% intraday range strength (buyers held into close).",
+      "reason": "Accumulation confirmation: +12.54% close (90% intraday strength) on 3.85x avg volume.",
       "thesis": [
-        "Closed +2.31% with 93% intraday range strength (buyers held into close).",
-        "Volume surged 1.52x above its 20-day average (₹708.7 Cr/day avg turnover).",
-        "Trading above both SMA20 (₹12,756.0) and SMA50 (₹11,350.3), confirming uptrend."
+        "Accumulation confirmation: +12.54% close (90% intraday strength) on 3.85x avg volume."
       ],
       "risks": [
-        "RSI at 72.9 is nearing short-term overbought territory; watch for morning pullback."
+        "Broad market or overnight global cues can sway short-term prices regardless of business quality."
       ],
-      "news": [],
-      "rank": 1
+      "news": []
     },
     {
-      "ticker": "SUNPHARMA",
+      "rank": 2,
+      "ticker": "NRAIL",
       "exchange": "NSE",
-      "name": "SUNPHARMA",
+      "name": "N R Agarwal Industries Limited",
       "sector": "Indian Equities",
-      "tag": "Momentum Pick",
+      "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
-      "score": 53,
-      "ltp": 2167.5,
-      "chg": 0.86,
-      "ret_5d": 0.35,
-      "vol_ratio": 1.02,
-      "turnover_cr": 606.51,
-      "rsi": 71.3,
+      "score": 55,
+      "ltp": 764.5,
+      "chg": 8.52,
+      "ret_5d": 13.71,
+      "vol_ratio": 7.24,
+      "turnover_cr": 6.7,
+      "rsi": 67.8,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 2124.4,
-      "resistance": 2182.2,
+      "support": 677.3,
+      "resistance": 834.0,
       "high_52": null,
       "low_52": null,
-      "reason": "Closed +0.86% with 66% intraday range strength (buyers held into close).",
-      "thesis": [
-        "Closed +0.86% with 66% intraday range strength (buyers held into close).",
-        "Trading above both SMA20 (₹2,023.7) and SMA50 (₹1,905.8), confirming uptrend."
-      ],
+      "reason": "Scored 55/100 on Buffett quality & margin-of-safety screen.",
+      "thesis": [],
       "risks": [
-        "RSI at 71.3 is nearing short-term overbought territory; watch for morning pullback."
+        "Moderate liquidity (₹6.7 Cr/day avg); use limit orders."
       ],
-      "news": [],
-      "rank": 2
+      "news": []
     },
     {
-      "ticker": "TATACONSUM",
+      "rank": 3,
+      "ticker": "OMNI",
       "exchange": "NSE",
-      "name": "TATACONSUM",
+      "name": "Omnitech Engineering Limited",
       "sector": "Indian Equities",
-      "tag": "Momentum Pick",
+      "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
-      "score": 52,
-      "ltp": 1095.8,
-      "chg": -2.58,
-      "ret_5d": -5.12,
-      "vol_ratio": 3.71,
-      "turnover_cr": 126.37,
-      "rsi": 42.0,
+      "score": 55,
+      "ltp": 698.25,
+      "chg": 4.16,
+      "ret_5d": 10.37,
+      "vol_ratio": 3.8,
+      "turnover_cr": 9.3,
+      "rsi": 71.7,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 1063.0,
-      "resistance": 1185.8,
+      "support": 632.0,
+      "resistance": 739.85,
       "high_52": null,
       "low_52": null,
-      "reason": "Volume surged 3.71x above its 20-day average (₹126.4 Cr/day avg turnover).",
+      "reason": "Accumulation confirmation: +4.16% close (88% intraday strength) on 3.80x avg volume.",
       "thesis": [
-        "Volume surged 3.71x above its 20-day average (₹126.4 Cr/day avg turnover)."
+        "Accumulation confirmation: +4.16% close (88% intraday strength) on 3.80x avg volume."
       ],
       "risks": [
-        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
+        "RSI at 71.7 is approaching overbought territory; consider staggered entries.",
+        "Moderate liquidity (₹9.3 Cr/day avg); use limit orders."
       ],
-      "news": [],
-      "rank": 3
+      "news": []
     },
     {
-      "ticker": "BPCL",
+      "rank": 4,
+      "ticker": "RENTOMOJO",
       "exchange": "NSE",
-      "name": "BPCL",
+      "name": "Rentomojo Limited",
       "sector": "Indian Equities",
-      "tag": "Momentum Pick",
+      "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
-      "score": 51,
-      "ltp": 293.3,
-      "chg": 0.17,
-      "ret_5d": -1.25,
-      "vol_ratio": 1.7,
-      "turnover_cr": 158.21,
-      "rsi": 44.7,
+      "score": 55,
+      "ltp": 678.15,
+      "chg": 3.92,
+      "ret_5d": 12.24,
+      "vol_ratio": 2.64,
+      "turnover_cr": 65.0,
+      "rsi": 69.4,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 289.0,
-      "resistance": 322.9,
+      "support": 578.45,
+      "resistance": 683.5,
       "high_52": null,
       "low_52": null,
-      "reason": "Volume surged 1.70x above its 20-day average (₹158.2 Cr/day avg turnover).",
+      "reason": "Accumulation confirmation: +3.92% close (85% intraday strength) on 2.64x avg volume.",
       "thesis": [
-        "Volume surged 1.70x above its 20-day average (₹158.2 Cr/day avg turnover)."
+        "Accumulation confirmation: +3.92% close (85% intraday strength) on 2.64x avg volume."
       ],
       "risks": [
-        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
+        "RSI at 69.4 is approaching overbought territory; consider staggered entries."
       ],
-      "news": [],
-      "rank": 4
+      "news": []
     },
     {
-      "ticker": "TRENT",
+      "rank": 5,
+      "ticker": "VADILALIND",
       "exchange": "NSE",
-      "name": "TRENT",
+      "name": "Vadilal Industries Limited",
       "sector": "Indian Equities",
-      "tag": "Momentum Pick",
+      "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
-      "score": 51,
-      "ltp": 3264.0,
-      "chg": 1.65,
-      "ret_5d": 0.9,
-      "vol_ratio": 0.6,
-      "turnover_cr": 464.89,
+      "score": 55,
+      "ltp": 8182.5,
+      "chg": 4.18,
+      "ret_5d": 13.15,
+      "vol_ratio": 2.91,
+      "turnover_cr": 13.6,
+      "rsi": 69.1,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 7120.5,
+      "resistance": 8222.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +4.18% close (90% intraday strength) on 2.91x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +4.18% close (90% intraday strength) on 2.91x avg volume."
+      ],
+      "risks": [
+        "RSI at 69.1 is approaching overbought territory; consider staggered entries.",
+        "Moderate liquidity (₹13.6 Cr/day avg); use limit orders."
+      ],
+      "news": []
+    },
+    {
+      "rank": 6,
+      "ticker": "MKJEWELS",
+      "exchange": "NSE",
+      "name": "M. K. Sons Fine Jewels Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 201.48,
+      "chg": 1.89,
+      "ret_5d": 20.89,
+      "vol_ratio": 3.95,
+      "turnover_cr": 64.2,
+      "rsi": 76.3,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 162.5,
+      "resistance": 211.79,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +1.89% close (65% intraday strength) on 3.95x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +1.89% close (65% intraday strength) on 3.95x avg volume."
+      ],
+      "risks": [
+        "RSI at 76.3 is approaching overbought territory; consider staggered entries."
+      ],
+      "news": []
+    },
+    {
+      "rank": 7,
+      "ticker": "SEDEMAC",
+      "exchange": "NSE",
+      "name": "SEDEMAC Mechatronics Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 3817.6,
+      "chg": 6.98,
+      "ret_5d": 2.91,
+      "vol_ratio": 3.73,
+      "turnover_cr": 50.5,
+      "rsi": 66.2,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 3434.1,
+      "resistance": 3869.2,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +6.98% close (83% intraday strength) on 3.73x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +6.98% close (83% intraday strength) on 3.73x avg volume."
+      ],
+      "risks": [
+        "Broad market or overnight global cues can sway short-term prices regardless of business quality."
+      ],
+      "news": []
+    },
+    {
+      "rank": 8,
+      "ticker": "SKYWAYS",
+      "exchange": "NSE",
+      "name": "Skyways Air Services Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 123.87,
+      "chg": 13.06,
+      "ret_5d": 2.86,
+      "vol_ratio": 13.95,
+      "turnover_cr": 59.4,
+      "rsi": 58.5,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 108.4,
+      "resistance": 138.3,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +13.06% close (77% intraday strength) on 13.95x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +13.06% close (77% intraday strength) on 13.95x avg volume."
+      ],
+      "risks": [
+        "Broad market or overnight global cues can sway short-term prices regardless of business quality."
+      ],
+      "news": []
+    },
+    {
+      "rank": 9,
+      "ticker": "ASIANHOTNR",
+      "exchange": "NSE",
+      "name": "Asian Hotels (North) Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 321.75,
+      "chg": 9.22,
+      "ret_5d": 9.66,
+      "vol_ratio": 3.46,
+      "turnover_cr": 2.4,
       "rsi": 55.4,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 3166.3,
-      "resistance": 3465.0,
+      "support": 280.6,
+      "resistance": 369.0,
       "high_52": null,
       "low_52": null,
-      "reason": "Closed +1.65% with 100% intraday range strength (buyers held into close).",
+      "reason": "Accumulation confirmation: +9.22% close (75% intraday strength) on 3.46x avg volume.",
       "thesis": [
-        "Closed +1.65% with 100% intraday range strength (buyers held into close).",
-        "Trading above both SMA20 (₹3,262.7) and SMA50 (₹3,142.7), confirming uptrend."
+        "Accumulation confirmation: +9.22% close (75% intraday strength) on 3.46x avg volume."
       ],
       "risks": [
-        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
+        "Moderate liquidity (₹2.4 Cr/day avg); use limit orders."
       ],
-      "news": [],
-      "rank": 5
+      "news": []
     },
     {
-      "ticker": "JSWSTEEL",
+      "rank": 10,
+      "ticker": "KWIL",
       "exchange": "NSE",
-      "name": "JSWSTEEL",
+      "name": "Kwality Wall's (India) Limited",
       "sector": "Indian Equities",
-      "tag": "Momentum Pick",
+      "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
-      "score": 50,
-      "ltp": 1318.9,
-      "chg": 0.69,
-      "ret_5d": 1.41,
-      "vol_ratio": 0.76,
-      "turnover_cr": 218.3,
-      "rsi": 50.7,
+      "score": 54,
+      "ltp": 43.22,
+      "chg": 5.78,
+      "ret_5d": 6.64,
+      "vol_ratio": 2.59,
+      "turnover_cr": 40.1,
+      "rsi": 59.0,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 1293.2,
-      "resistance": 1370.0,
+      "support": 38.78,
+      "resistance": 44.58,
       "high_52": null,
       "low_52": null,
-      "reason": "Ranked top in 5,000+ screen with score 50/100.",
-      "thesis": [],
-      "risks": [
-        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
-      ],
-      "news": [],
-      "rank": 6
-    },
-    {
-      "ticker": "DRREDDY",
-      "exchange": "NSE",
-      "name": "DRREDDY",
-      "sector": "Indian Equities",
-      "tag": "Momentum Pick",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 50,
-      "ltp": 1358.0,
-      "chg": -0.04,
-      "ret_5d": 2.34,
-      "vol_ratio": 1.39,
-      "turnover_cr": 394.38,
-      "rsi": 47.6,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 1294.4,
-      "resistance": 1452.3,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Volume surged 1.39x above its 20-day average (₹394.4 Cr/day avg turnover).",
+      "reason": "Accumulation confirmation: +5.78% close (75% intraday strength) on 2.59x avg volume.",
       "thesis": [
-        "Volume surged 1.39x above its 20-day average (₹394.4 Cr/day avg turnover)."
+        "Accumulation confirmation: +5.78% close (75% intraday strength) on 2.59x avg volume."
       ],
       "risks": [
-        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
+        "Broad market or overnight global cues can sway short-term prices regardless of business quality."
       ],
-      "news": [],
-      "rank": 7
-    },
-    {
-      "ticker": "HINDUNILVR",
-      "exchange": "NSE",
-      "name": "HINDUNILVR",
-      "sector": "Indian Equities",
-      "tag": "Momentum Pick",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 49,
-      "ltp": 2149.8,
-      "chg": 0.04,
-      "ret_5d": -1.17,
-      "vol_ratio": 0.82,
-      "turnover_cr": 388.24,
-      "rsi": 52.8,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 2110.1,
-      "resistance": 2272.0,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Ranked top in 5,000+ screen with score 49/100.",
-      "thesis": [],
-      "risks": [
-        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
-      ],
-      "news": [],
-      "rank": 8
-    },
-    {
-      "ticker": "BAJFINANCE",
-      "exchange": "NSE",
-      "name": "BAJFINANCE",
-      "sector": "Indian Equities",
-      "tag": "Momentum Pick",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 48,
-      "ltp": 1090.3,
-      "chg": 0.06,
-      "ret_5d": 0.49,
-      "vol_ratio": 0.49,
-      "turnover_cr": 664.32,
-      "rsi": 52.8,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 1049.2,
-      "resistance": 1148.0,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Trading above both SMA20 (₹1,084.2) and SMA50 (₹1,050.2), confirming uptrend.",
-      "thesis": [
-        "Trading above both SMA20 (₹1,084.2) and SMA50 (₹1,050.2), confirming uptrend."
-      ],
-      "risks": [
-        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
-      ],
-      "news": [],
-      "rank": 9
-    },
-    {
-      "ticker": "ITC",
-      "exchange": "NSE",
-      "name": "ITC",
-      "sector": "Indian Equities",
-      "tag": "Momentum Pick",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 48,
-      "ltp": 298.05,
-      "chg": 0.29,
-      "ret_5d": -0.98,
-      "vol_ratio": 0.95,
-      "turnover_cr": 425.53,
-      "rsi": 49.6,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 293.95,
-      "resistance": 313.05,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Ranked top in 5,000+ screen with score 48/100.",
-      "thesis": [],
-      "risks": [
-        "Overnight global cues or opening gap-ups can alter intraday risk-reward quickly."
-      ],
-      "news": [],
-      "rank": 10
+      "news": []
     }
   ]
 }
