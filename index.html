@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IndiaPulse — Next-Day Top Stock Picks</title>
+  <title>IndiaPulse — Top Stock Picks &amp; Nifty/Bank Nifty Options Desk</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,15 +15,13 @@
       background-color: #090d14;
       color: #f1f5f9;
     }
-    .pick-card {
+    .card {
       background: #111827;
       border: 1px solid #1f2937;
       border-radius: 1rem;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.2s ease;
     }
-    .pick-card:hover {
-      border-color: #334155;
-    }
+    .card:hover { border-color: #334155; }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
     details[open] .chev { transform: rotate(180deg); }
@@ -31,71 +29,294 @@
 </head>
 <body class="min-h-screen antialiased">
 
-  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 space-y-5">
+  <div class="mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-10 space-y-5">
 
     <!-- Minimal Header -->
     <header class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800/80 pb-5">
       <div>
         <div class="flex items-center gap-2.5">
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs">IP</span>
-          <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">IndiaPulse Picks</h1>
+          <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">IndiaPulse</h1>
         </div>
-        <p class="mt-1.5 text-sm text-slate-400">Clean shortlist of next-day setups with analyst thesis, news &amp; risks.</p>
+        <p class="mt-1.5 text-sm text-slate-400">Clean next-day stock picks + institutional Nifty 50 &amp; Bank Nifty options playbook.</p>
       </div>
       <div class="text-right">
         <span id="session-badge" class="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
           Next Session · Tue, 29 Dec 2026
         </span>
-        <p id="updated-text" class="mt-1 text-[11px] text-slate-500">Preview snapshot: 28 Dec 2026, 15:39 IST</p>
+        <p id="updated-text" class="mt-1 text-[11px] text-slate-500">Close snapshot: 28 Dec 2026, 15:41 IST</p>
       </div>
     </header>
 
-    <!-- Compact Scan Funnel Banner -->
-    <section id="funnel-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-xl border border-slate-800/80 bg-slate-900/60 p-3 text-center">
-      <div>
-        <div id="stat-scanned" class="text-sm font-bold text-white">12</div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-500">Preview Scanned</div>
+    <!-- Main View Switcher (keeps Stock Picks clutter-free) -->
+    <nav class="grid grid-cols-2 gap-2 rounded-xl border border-slate-800 bg-slate-900/70 p-1">
+      <button id="tab-stocks" class="tab-btn rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-300 transition">
+        Top Stock Picks
+      </button>
+      <button id="tab-options" class="tab-btn rounded-lg border border-transparent px-4 py-2 text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition">
+        Options Desk · Nifty &amp; Bank Nifty
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: CLEAN STOCK PICKS ==================== -->
+    <section id="panel-stocks" class="space-y-5">
+      <div id="funnel-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-xl border border-slate-800/80 bg-slate-900/60 p-3 text-center">
+        <div>
+          <div id="stat-scanned" class="text-sm font-bold text-white">12</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-500">Preview Scanned</div>
+        </div>
+        <div>
+          <div id="stat-liquid" class="text-sm font-bold text-slate-200">12</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-500">Liquid Passed</div>
+        </div>
+        <div>
+          <div id="stat-deep" class="text-sm font-bold text-slate-200">6</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-500">Deep Analyzed</div>
+        </div>
+        <div>
+          <div id="stat-final" class="text-sm font-bold text-emerald-400">6</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-500">Top Picks Shown</div>
+        </div>
       </div>
-      <div>
-        <div id="stat-liquid" class="text-sm font-bold text-slate-200">12</div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-500">Liquid Passed</div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-cat="ALL" class="cat-btn rounded-full border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 transition">All Top Picks</button>
+          <button data-cat="Momentum" class="cat-btn rounded-full border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 transition">Momentum</button>
+          <button data-cat="Value" class="cat-btn rounded-full border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 transition">Value + Dividend</button>
+          <button data-cat="Exporter" class="cat-btn rounded-full border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 transition">US / INR Tailwind</button>
+        </div>
+        <span id="pick-count" class="text-xs text-slate-500">6 stocks</span>
       </div>
-      <div>
-        <div id="stat-deep" class="text-sm font-bold text-slate-200">6</div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-500">Deep Analyzed</div>
-      </div>
-      <div>
-        <div id="stat-final" class="text-sm font-bold text-emerald-400">6</div>
-        <div class="text-[10px] uppercase tracking-wider text-slate-500">Top Picks Shown</div>
-      </div>
+
+      <main id="picks-list" class="space-y-3"></main>
     </section>
 
-    <!-- Simple Category Filter -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <button data-cat="ALL" class="cat-btn rounded-full border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 transition">All Top Picks</button>
-        <button data-cat="Momentum" class="cat-btn rounded-full border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 transition">Momentum</button>
-        <button data-cat="Value" class="cat-btn rounded-full border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 transition">Value + Dividend</button>
-        <button data-cat="Exporter" class="cat-btn rounded-full border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 transition">US / INR Tailwind</button>
-      </div>
-      <span id="pick-count" class="text-xs text-slate-500">6 stocks</span>
-    </div>
+    <!-- ==================== TAB 2: OPTIONS DESK (NIFTY 50 & BANK NIFTY) ==================== -->
+    <section id="panel-options" class="hidden space-y-5">
 
-    <!-- Clean Ranked Picks List -->
-    <main id="picks-list" class="space-y-3"></main>
+      <!-- Volatility Regime Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-500">NIFTY 50 Close (28 Dec)</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-lg font-extrabold text-white">25,390.65</span>
+            <span class="text-xs font-semibold text-emerald-400">+0.44%</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400">Range: 25,163.55 – 25,390.65</div>
+        </div>
+        <div class="card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-500">NIFTY BANK Close (28 Dec)</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-lg font-extrabold text-white">63,343.20</span>
+            <span class="text-xs font-semibold text-emerald-400">+0.58%</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400">Range: 62,442.25 – 63,401.85</div>
+        </div>
+        <div class="card p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-500">India VIX (Volatility Regime)</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span class="text-lg font-extrabold text-amber-300">12.95</span>
+            <span class="text-xs font-semibold text-amber-300">+2.29%</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400">Low IV vs 1Y avg (14.95) · Spreads favored</div>
+        </div>
+      </div>
+
+      <!-- Honest Institutional Edge Banner -->
+      <div class="rounded-xl border border-sky-500/30 bg-sky-500/10 p-4 text-xs text-sky-100 leading-relaxed">
+        <strong class="text-sky-300">How international options desks maximize probability of profit:</strong>
+        No model can guarantee profit on naked Call/Put buying because time decay (theta) erodes buyers in sideways sessions. Because India VIX is relatively low (<strong>12.95</strong>), desks pair <strong>level confirmation</strong> (wait 15 min after open) with <strong>defined-risk spreads</strong> — debit spreads on clean breakouts, or credit spreads (selling OTM options with a protective hedge) for higher statistical win probability.
+      </div>
+
+      <!-- Index Playbooks (NIFTY 50 & BANK NIFTY) -->
+      <div class="grid gap-4 md:grid-cols-2">
+
+        <!-- NIFTY 50 Card -->
+        <article class="card p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">NIFTY 50 Options Plan</h2>
+              <p class="text-xs text-slate-400">1-Day Implied Move: <strong class="text-slate-200">±172 pts</strong> (25,219 – 25,563)</p>
+            </div>
+            <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">Mild Bullish Bias</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3">
+              <div class="font-bold text-emerald-300">CALL Setup · When Spot Holds &gt; 25,410 (15-min close)</div>
+              <p class="mt-1 text-slate-200">Prefer a <strong>Bull Call Spread</strong>: Buy 25,400 CE + Sell 25,550 CE (or ITM 25,300 CE if strong momentum).</p>
+              <p class="mt-1 text-[11px] text-slate-400">Target: 25,550–25,565 · Stop / Invalidation: Spot closes back below 25,330.</p>
+            </div>
+
+            <div class="rounded-lg border border-sky-500/25 bg-sky-500/10 p-3">
+              <div class="font-bold text-sky-300">Highest-Probability Income · Above 25,280</div>
+              <p class="mt-1 text-slate-200"><strong>Bull Put Credit Spread:</strong> Sell 25,200 PE (~0.20–0.25 Δ) + Buy 25,050 PE hedge.</p>
+              <p class="mt-1 text-[11px] text-slate-400">Wins if Nifty rises, stays flat, or dips modestly above 25,200 (theta works for you).</p>
+            </div>
+
+            <div class="rounded-lg border border-rose-500/25 bg-rose-500/10 p-3">
+              <div class="font-bold text-rose-300">PUT Setup · Only If Spot Breaks &lt; 25,280 (15-min close)</div>
+              <p class="mt-1 text-slate-200">Prefer a <strong>Bear Put Spread</strong>: Buy 25,300 PE + Sell 25,150 PE.</p>
+              <p class="mt-1 text-[11px] text-slate-400">Target: 25,165 (day low) · Stop / Invalidation: Spot reclaims 25,355.</p>
+            </div>
+
+            <div class="rounded-lg border border-slate-700 bg-slate-900/70 p-2.5 text-[11px] text-slate-400">
+              <strong class="text-slate-300">No-Trade Zone:</strong> 25,280 – 25,410. Avoid buying naked options inside yesterday's closing chop.
+            </div>
+          </div>
+        </article>
+
+        <!-- BANK NIFTY Card -->
+        <article class="card p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">BANK NIFTY Options Plan</h2>
+              <p class="text-xs text-slate-400">1-Day Est. Move: <strong class="text-slate-200">±517 pts</strong> (62,826 – 63,860)</p>
+            </div>
+            <span class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">Recovery Bias</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3">
+              <div class="font-bold text-emerald-300">CALL Setup · When Spot Breaks &gt; 63,450 (15-min close)</div>
+              <p class="mt-1 text-slate-200">Prefer a <strong>Bull Call Spread</strong>: Buy 63,400 CE + Sell 63,800 CE (caps theta bleed).</p>
+              <p class="mt-1 text-[11px] text-slate-400">Target: 63,850 – 63,910 · Stop / Invalidation: Spot falls back below 63,150.</p>
+            </div>
+
+            <div class="rounded-lg border border-sky-500/25 bg-sky-500/10 p-3">
+              <div class="font-bold text-sky-300">Highest-Probability Income · Above 62,980</div>
+              <p class="mt-1 text-slate-200"><strong>Bull Put Credit Spread:</strong> Sell 62,800 PE (~0.20–0.25 Δ) + Buy 62,400 PE hedge.</p>
+              <p class="mt-1 text-[11px] text-slate-400">Wins in up, flat, or mild pullback sessions above 62,800.</p>
+            </div>
+
+            <div class="rounded-lg border border-rose-500/25 bg-rose-500/10 p-3">
+              <div class="font-bold text-rose-300">PUT Setup · Only If Spot Breaks &lt; 62,950 (15-min close)</div>
+              <p class="mt-1 text-slate-200">Prefer a <strong>Bear Put Spread</strong>: Buy 63,000 PE + Sell 62,500 PE.</p>
+              <p class="mt-1 text-[11px] text-slate-400">Target: 62,445 (day low) · Stop / Invalidation: Spot reclaims 63,250.</p>
+            </div>
+
+            <div class="rounded-lg border border-slate-700 bg-slate-900/70 p-2.5 text-[11px] text-slate-400">
+              <strong class="text-slate-300">No-Trade Zone:</strong> 62,950 – 63,450. Note: Bank Nifty swings faster than Nifty — size half as big.
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Execution Timing & Risk Rules -->
+      <div class="card p-5 space-y-3">
+        <h3 class="text-sm font-bold text-white">When to Enter &amp; Risk Rules (Analyst Checklist)</h3>
+        <div class="grid gap-3 sm:grid-cols-3 text-xs">
+          <div class="rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+            <div class="font-semibold text-amber-300">9:15 – 9:30 AM IST</div>
+            <p class="mt-1 text-slate-400"><strong>Wait &amp; observe.</strong> Let opening gap volatility and wide option spreads settle before acting.</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+            <div class="font-semibold text-emerald-300">9:30 – 11:00 AM / 1:30 – 2:45 PM</div>
+            <p class="mt-1 text-slate-400"><strong>Primary windows.</strong> Take Call/Put spreads only after a confirmed 15-min candle close outside trigger levels.</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+            <div class="font-semibold text-rose-300">Position Sizing &amp; Exit</div>
+            <p class="mt-1 text-slate-400">Risk max <strong>1–2%</strong> of trading capital per trade. Never average down losing options; exit debit spreads on a 40–50% premium loss.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Black-Scholes-Merton Option Calculator -->
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Quick Black-Scholes Pricing &amp; Probability Check</h3>
+            <p class="text-[11px] text-slate-400">Estimate fair option value, Delta, Theta decay/day, and approximate probability of finishing ITM.</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="preset-nifty" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-emerald-500/50">Load Nifty 50</button>
+            <button id="preset-bnf" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-emerald-500/50">Load Bank Nifty</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+          <label class="space-y-1">
+            <span class="text-slate-400">Spot Price</span>
+            <input id="bs-spot" type="number" value="25390.65" step="10" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white outline-none focus:border-emerald-500" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">Strike Price</span>
+            <input id="bs-strike" type="number" value="25400" step="50" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white outline-none focus:border-emerald-500" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">Days to Expiry</span>
+            <input id="bs-dte" type="number" value="7" min="1" max="90" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white outline-none focus:border-emerald-500" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">IV / VIX (%)</span>
+            <input id="bs-iv" type="number" value="12.95" step="0.25" min="1" max="100" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white outline-none focus:border-emerald-500" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-slate-400">Risk-Free (%)</span>
+            <input id="bs-rate" type="number" value="6.00" step="0.1" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white outline-none focus:border-emerald-500" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3">
+            <div class="text-[10px] uppercase text-emerald-300">Call Fair Value</div>
+            <div id="out-call" class="mt-0.5 text-base font-extrabold text-white">—</div>
+            <div id="out-call-meta" class="text-[10px] text-slate-300 mt-0.5">Δ — · PoP —</div>
+          </div>
+          <div class="rounded-lg border border-rose-500/25 bg-rose-500/10 p-3">
+            <div class="text-[10px] uppercase text-rose-300">Put Fair Value</div>
+            <div id="out-put" class="mt-0.5 text-base font-extrabold text-white">—</div>
+            <div id="out-put-meta" class="text-[10px] text-slate-300 mt-0.5">Δ — · PoP —</div>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+            <div class="text-[10px] uppercase text-slate-400">Theta / Day (Call)</div>
+            <div id="out-theta" class="mt-0.5 text-base font-extrabold text-amber-300">—</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">Daily time decay</div>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+            <div class="text-[10px] uppercase text-slate-400">Vega (+1% IV)</div>
+            <div id="out-vega" class="mt-0.5 text-base font-extrabold text-sky-300">—</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">Impact per 1 pt VIX</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
 
     <!-- Honest, Compact Footer -->
     <footer class="pt-4 border-t border-slate-800/70 text-[11px] text-slate-500 leading-relaxed flex flex-wrap items-center justify-between gap-2">
       <span id="source-note">
-        Showing verified 28 Dec 2026 preview. When deployed with <code class="text-slate-400">update_data.py</code> on GitHub Actions, this page automatically loads live <code class="text-slate-400">data.json</code> from all 5,000+ NSE &amp; BSE stocks.
+        Showing verified 28 Dec 2026 preview. Deployed with <code class="text-slate-400">update_data.py</code>, stock picks auto-refresh from <code class="text-slate-400">data.json</code>.
       </span>
-      <span>Educational watchlist only · Not SEBI-registered advice.</span>
+      <span>Educational analysis only · Not SEBI-registered advice · Options carry high risk.</span>
     </footer>
 
   </div>
 
   <script>
-    // Verified Dec 28, 2026 fallback snapshot (replaced automatically by live ./data.json on GitHub Pages)
+    // Tab switching
+    const tabStocks = document.getElementById('tab-stocks');
+    const tabOptions = document.getElementById('tab-options');
+    const panelStocks = document.getElementById('panel-stocks');
+    const panelOptions = document.getElementById('panel-options');
+
+    function setTab(mode) {
+      const isStocks = mode === 'stocks';
+      panelStocks.classList.toggle('hidden', !isStocks);
+      panelOptions.classList.toggle('hidden', isStocks);
+      tabStocks.className = isStocks
+        ? 'tab-btn rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-300 transition'
+        : 'tab-btn rounded-lg border border-transparent px-4 py-2 text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition';
+      tabOptions.className = !isStocks
+        ? 'tab-btn rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-300 transition'
+        : 'tab-btn rounded-lg border border-transparent px-4 py-2 text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition';
+    }
+    tabStocks.addEventListener('click', () => setTab('stocks'));
+    tabOptions.addEventListener('click', () => setTab('options'));
+
+    // Verified Dec 28, 2026 fallback stock shortlist
     let PICKS = [
       {
         rank: 1, ticker: 'ICICIBANK', exchange: 'NSE', name: 'ICICI Bank', sector: 'Banking',
@@ -185,13 +406,8 @@
         ltp: 2492.40, chg: 0.71, pe: 17.5, div: 2.65, rsi: 56.1, vol_ratio: 1.09,
         support: 2448.00, resistance: 2560.00,
         reason: 'Solid +0.71% close backed by stronger Nasdaq (+0.63%) and weaker rupee tailwinds.',
-        thesis: [
-          'Lower-beta alternative to INFY for playing the USD/INR ₹93.55 tailwind.',
-          'Reasonable 17.5x P/E with steady 2.65% dividend yield.'
-        ],
-        risks: [
-          'US macro uncertainty and Fed rate expectations can cap IT multiple expansion.'
-        ],
+        thesis: ['Lower-beta alternative to INFY for playing USD/INR ₹93.55 tailwind.', '17.5x P/E with 2.65% dividend yield.'],
+        risks: ['US macro uncertainty can cap IT multiple expansion.'],
         news: []
       },
       {
@@ -200,13 +416,8 @@
         ltp: 3452.00, chg: 0.29, pe: 20.0, div: 0.96, rsi: 53.7, vol_ratio: 1.04,
         support: 3421.00, resistance: 3839.90,
         reason: 'Reasonable 20.0x P/E with consistent uptrend holding above day-low support.',
-        thesis: [
-          'Balanced exposure to domestic SUV and rural farm demand.',
-          'Valued fairly at 20.0x trailing earnings relative to growth peers.'
-        ],
-        risks: [
-          'Higher RBI repo rate (6.00%) can dampen retail auto loan growth.'
-        ],
+        thesis: ['Balanced exposure to domestic SUV and rural farm demand.'],
+        risks: ['Higher RBI repo rate (6.00%) can dampen retail auto loan growth.'],
         news: []
       }
     ];
@@ -255,7 +466,7 @@
         const volText = typeof p.vol_ratio === 'number' ? `${p.vol_ratio.toFixed(2)}x` : '—';
 
         return `
-        <article class="pick-card p-5">
+        <article class="card p-5">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="flex items-start gap-3.5 min-w-0 flex-1">
               <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-800/90 text-xs font-bold text-slate-300 border border-slate-700">
@@ -271,7 +482,6 @@
                 <p class="mt-1.5 text-sm text-slate-300 leading-snug">${escapeHtml(p.reason)}</p>
               </div>
             </div>
-
             <div class="text-right shrink-0 ml-auto">
               <div class="text-lg font-extrabold text-white">${formatINR(p.ltp)}</div>
               <div class="text-xs font-semibold ${p.chg >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
@@ -325,12 +535,8 @@
         const data = await res.json();
         if (Array.isArray(data.picks) && data.picks.length) {
           PICKS = data.picks;
-          if (data.updated_at) {
-            document.getElementById('updated-text').textContent = `Updated: ${data.updated_at}`;
-          }
-          if (data.next_session) {
-            document.getElementById('session-badge').textContent = `Next Session · ${data.next_session}`;
-          }
+          if (data.updated_at) document.getElementById('updated-text').textContent = `Updated: ${data.updated_at}`;
+          if (data.next_session) document.getElementById('session-badge').textContent = `Next Session · ${data.next_session}`;
           if (data.stats) {
             document.getElementById('stat-scanned').textContent = (data.stats.total_scanned || 0).toLocaleString('en-IN');
             document.getElementById('stat-liquid').textContent = (data.stats.liquid_passed || 0).toLocaleString('en-IN');
@@ -342,9 +548,7 @@
           }
           render();
         }
-      } catch (_) {
-        // Fallback preview stays active when opened locally or in Canvas
-      }
+      } catch (_) {}
     }
 
     document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -359,7 +563,61 @@
       });
     });
 
+    // Black-Scholes-Merton pricing engine
+    function normCdf(x) {
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+      const sign = x < 0 ? -1 : 1;
+      const z = Math.abs(x) / Math.SQRT2;
+      const t = 1 / (1 + p * z);
+      const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-z * z);
+      return 0.5 * (1 + sign * y);
+    }
+    function normPdf(x) {
+      return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+    }
+    function calcBSM() {
+      const S = Math.max(1, parseFloat(document.getElementById('bs-spot').value) || 25390.65);
+      const K = Math.max(1, parseFloat(document.getElementById('bs-strike').value) || 25400);
+      const dte = Math.max(1, parseFloat(document.getElementById('bs-dte').value) || 7);
+      const sigma = Math.max(0.01, (parseFloat(document.getElementById('bs-iv').value) || 12.95) / 100);
+      const r = (parseFloat(document.getElementById('bs-rate').value) || 6.0) / 100;
+      const T = dte / 365;
+      const sqrtT = Math.sqrt(T);
+      const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+      const d2 = d1 - sigma * sqrtT;
+      const call = S * normCdf(d1) - K * Math.exp(-r * T) * normCdf(d2);
+      const put = K * Math.exp(-r * T) * normCdf(-d2) - S * normCdf(-d1);
+      const callDelta = normCdf(d1);
+      const putDelta = callDelta - 1;
+      const thetaCall = (-(S * normPdf(d1) * sigma) / (2 * sqrtT) - r * K * Math.exp(-r * T) * normCdf(d2)) / 365;
+      const vega = (S * normPdf(d1) * sqrtT) / 100;
+
+      document.getElementById('out-call').textContent = '₹' + call.toFixed(1);
+      document.getElementById('out-put').textContent = '₹' + put.toFixed(1);
+      document.getElementById('out-call-meta').textContent = `Δ ${callDelta.toFixed(2)} · ITM ${(normCdf(d2) * 100).toFixed(0)}%`;
+      document.getElementById('out-put-meta').textContent = `Δ ${putDelta.toFixed(2)} · ITM ${(normCdf(-d2) * 100).toFixed(0)}%`;
+      document.getElementById('out-theta').textContent = '₹' + thetaCall.toFixed(1);
+      document.getElementById('out-vega').textContent = '₹' + vega.toFixed(1);
+    }
+
+    ['bs-spot', 'bs-strike', 'bs-dte', 'bs-iv', 'bs-rate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcBSM);
+    });
+    document.getElementById('preset-nifty').addEventListener('click', () => {
+      document.getElementById('bs-spot').value = 25390.65;
+      document.getElementById('bs-strike').value = 25400;
+      document.getElementById('bs-iv').value = 12.95;
+      calcBSM();
+    });
+    document.getElementById('preset-bnf').addEventListener('click', () => {
+      document.getElementById('bs-spot').value = 63343.20;
+      document.getElementById('bs-strike').value = 63400;
+      document.getElementById('bs-iv').value = 12.95;
+      calcBSM();
+    });
+
     render();
+    calcBSM();
     loadLiveData();
   </script>
 </body>
