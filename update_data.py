@@ -1,12 +1,16 @@
-#!/usr/bin/env python3
-"""
-IndiaPulse Quant — Full NSE + BSE Market Scanner (5,000+ Equities)
-------------------------------------------------------------------
-Keep this file in a PRIVATE repository so your scoring weights,
-filters, and ranking logic stay hidden from website visitors.
+"""IndiaPulse Quant — Warren Buffett Quality + Margin-of-Safety Scanner (NSE + BSE).
 
-Only the final top picks and plain-English analyst reasons are
-written to `data.json` for your public GitHub Pages frontend.
+Two-stage funnel:
+  Stage 1: Fast vectorized technical & liquidity screen across NSE + BSE-exclusive
+           equities with *signed* volume accumulation (rewards buying volume,
+           penalizes distribution/panic-selling volume).
+  Stage 2: Warren Buffett fundamental deep dive on top finalists — economic moat
+           (ROE & margins), balance sheet fortress (low debt for non-financials),
+           free cash flow & earnings growth, margin of safety (Forward P/E, P/B,
+           PEG, 52W pullback), dividend sustainability, directional accumulation,
+           and macro fit (including Brent > $90 headwind checks).
+
+Outputs drop-in compatible `data.json` for `index.html`.
 """
 
 from __future__ import annotations
@@ -16,8 +20,8 @@ import json
 import math
 import os
 import time
-from datetime import datetime, timezone, timedelta
-from typing import Dict, List, Optional, Tuple
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -26,194 +30,263 @@ import yfinance as yf
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-# ==============================================================================
-# PRIVATE CONFIGURATION & QUANT WEIGHTS (NEVER EXPOSED IN FRONTEND)
-# ==============================================================================
-CONFIG = {
-    "batch_size": 150,            # Tickers per batched yfinance OHLCV request
-    "batch_pause_sec": 0.4,       # Gentle pacing between batches
-    "top_finalists": 25,          # Deep fundamental + news scan count
-    "output_picks": 10,           # Final clean shortlist displayed on website
-    "min_price_inr": 25.0,        # Filter out sub-₹25 penny stocks
-    "min_avg_turnover_cr": 2.0,   # Min 20-day avg daily traded value (₹ Cr)
-    "min_history_days": 20,       # Need at least 20 sessions for indicators
-    "max_rsi_blowoff": 84.0,      # Avoid chasing extreme overbought spikes
-    "use_bse_exclusive": True,    # Add BSE-only stocks on top of NSE (~5,000+)
+CONFIG: Dict[str, Any] = {
+    "batch_size": 150,
+    "batch_pause_sec": 0.4,
+    "top_finalists": 40,          # Wider Stage 2 pool so Buffett fundamentals have real choice
+    "output_picks": 10,
+    "min_price_inr": 25.0,
+    "min_avg_turnover_cr": 2.0,
+    "min_history_days": 20,
+    "max_rsi_blowoff": 80.0,
+    "max_daily_drop_pct": -2.0,   # Tighter falling-knife filter (unless strong close recovery)
+    "use_bse_exclusive": True,
     "output_path": "data.json",
-    "bse_csv_fallback": "bse_equity.csv",  # Optional manual BSE CSV drop-in
+    "bse_csv_fallback": "bse_equity.csv",
 }
 
-# Private multi-factor weights (Stage 1 Technical + Stage 2 Fundamental/Macro)
-TECH_WEIGHTS = {
-    "mom_1d": 0.14,
-    "mom_5d": 0.18,
+# Stage 1 weights: directional accumulation & clean trend (NO undirected panic volume!)
+TECH_WEIGHTS: Dict[str, float] = {
+    "mom_1d": 0.10,
+    "mom_5d": 0.14,
     "mom_20d": 0.16,
-    "vol_surge": 0.18,
+    "signed_vol_accum": 0.22,     # Positive ONLY on green/accumulation days; penalizes red spikes
     "close_strength": 0.14,
-    "trend_sma": 0.10,
-    "rsi_quality": 0.10,
+    "trend_sma": 0.12,
+    "rsi_quality": 0.12,
 }
 
-FINAL_WEIGHTS = {
-    "tech_score": 0.62,
-    "valuation": 0.16,
-    "dividend": 0.08,
-    "macro_fit": 0.14,
+# Stage 2 weights: Warren Buffett Quality + Margin of Safety + Accumulation confirmation
+FINAL_WEIGHTS: Dict[str, float] = {
+    "moat_profitability": 0.25,   # ROE + operating margin + profit margin
+    "balance_sheet": 0.15,        # Low D/E (non-financials) + current ratio
+    "cashflow_growth": 0.15,      # FCF yield + earnings growth + revenue growth
+    "margin_of_safety": 0.20,     # Forward/Trailing P/E, P/B, PEG, 52W pullback discount
+    "dividend": 0.05,             # Dividend yield + sustainability
+    "accumulation_trend": 0.15,   # Stage 1 signed technical/accumulation score
+    "macro_fit": 0.05,            # Macro tailwinds / headwinds (crude, USDINR, Nifty breadth)
 }
 
-SECTOR_MACRO_KEYWORDS = {
-    "IT": ("Information Technology", "Technology", "Software"),
-    "PHARMA": ("Healthcare", "Pharma", "Biotech", "Drug"),
-    "BANK": ("Financial", "Bank", "NBFC", "Insurance"),
-    "POWER": ("Utilities", "Power", "Energy", "Renewable"),
-    "AUTO": ("Auto", "Consumer Cyclical", "Vehicle", "Motor"),
-}
-
-FALLBACK_NSE_UNIVERSE = [
-    "RELIANCE", "TCS", "HDFCBANK", "ICICIBANK", "INFY", "BHARTIARTL", "ITC",
-    "SBIN", "LT", "SUNPHARMA", "NTPC", "M&M", "AXISBANK", "KOTAKBANK", "HAL",
-    "TITAN", "BAJFINANCE", "ULTRACEMCO", "MARUTI", "HCLTECH", "WIPRO", "POWERGRID",
-    "ADANIENT", "ADANIPORTS", "ASIANPAINT", "TATASTEEL", "COALINDIA", "JSWSTEEL",
-    "ONGC", "DRREDDY", "CIPLA", "DIVISLAB", "EICHERMOT", "TRENT", "BEL",
-    "INDIGO", "BAJAJFINSV", "TECHM", "HINDUNILVR", "GRASIM", "TATAMOTORS",
-    "NESTLEIND", "SBILIFE", "HDFCLIFE", "BPCL", "HEROMOTOCO", "APOLLOHOSP",
-    "TATACONSUM", "JIOFIN", "SHRIRAMFIN",
+# Expanded liquid NSE fallback (Nifty 100 + high-quality midcaps) if NSE blocks cloud IP
+FALLBACK_NSE_UNIVERSE: List[Tuple[str, str]] = [
+    ("RELIANCE", "Reliance Industries"), ("TCS", "Tata Consultancy Services"),
+    ("HDFCBANK", "HDFC Bank"), ("ICICIBANK", "ICICI Bank"),
+    ("INFY", "Infosys"), ("BHARTIARTL", "Bharti Airtel"),
+    ("ITC", "ITC Limited"), ("SBIN", "State Bank of India"),
+    ("LT", "Larsen & Toubro"), ("HINDUNILVR", "Hindustan Unilever"),
+    ("BAJFINANCE", "Bajaj Finance"), ("KOTAKBANK", "Kotak Mahindra Bank"),
+    ("AXISBANK", "Axis Bank"), ("ASIANPAINT", "Asian Paints"),
+    ("MARUTI", "Maruti Suzuki India"), ("SUNPHARMA", "Sun Pharmaceutical"),
+    ("TITAN", "Titan Company"), ("ULTRACEMCO", "UltraTech Cement"),
+    ("NTPC", "NTPC Limited"), ("POWERGRID", "Power Grid Corp"),
+    ("HCLTECH", "HCL Technologies"), ("WIPRO", "Wipro"),
+    ("TECHM", "Tech Mahindra"), ("LTIM", "LTIMindtree"),
+    ("PERSISTENT", "Persistent Systems"), ("COFORGE", "Coforge"),
+    ("M&M", "Mahindra & Mahindra"), ("TATAMOTORS", "Tata Motors"),
+    ("BAJAJ-AUTO", "Bajaj Auto"), ("EICHERMOT", "Eicher Motors"),
+    ("HEROMOTOCO", "Hero MotoCorp"), ("TVSMOTOR", "TVS Motor"),
+    ("TATASTEEL", "Tata Steel"), ("JSWSTEEL", "JSW Steel"),
+    ("HINDALCO", "Hindalco Industries"), ("COALINDIA", "Coal India"),
+    ("ONGC", "ONGC"), ("BPCL", "Bharat Petroleum"),
+    ("IOC", "Indian Oil Corp"), ("GAIL", "GAIL India"),
+    ("CIPLA", "Cipla"), ("DRREDDY", "Dr. Reddy's Laboratories"),
+    ("DIVISLAB", "Divi's Laboratories"), ("APOLLOHOSP", "Apollo Hospitals"),
+    ("LUPIN", "Lupin"), ("AUROPHARMA", "Aurobindo Pharma"),
+    ("TORNTPHARM", "Torrent Pharma"), ("NESTLEIND", "Nestle India"),
+    ("BRITANNIA", "Britannia Industries"), ("TATACONSUM", "Tata Consumer Products"),
+    ("DABUR", "Dabur India"), ("MARICO", "Marico"),
+    ("GODREJCP", "Godrej Consumer Products"), ("COLPAL", "Colgate-Palmolive India"),
+    ("PIDILITIND", "Pidilite Industries"), ("BERGEPAINT", "Berger Paints"),
+    ("DMART", "Avenue Supermarts"), ("TRENT", "Trent"),
+    ("INDIGO", "InterGlobe Aviation"), ("ADANIPORTS", "Adani Ports & SEZ"),
+    ("ADANIENT", "Adani Enterprises"), ("GRASIM", "Grasim Industries"),
+    ("SHREECEM", "Shree Cement"), ("AMBUJACEM", "Ambuja Cements"),
+    ("HAVELLS", "Havells India"), ("SIEMENS", "Siemens India"),
+    ("ABB", "ABB India"), ("CUMMINSIND", "Cummins India"),
+    ("CGPOWER", "CG Power & Industrial"), ("BEL", "Bharat Electronics"),
+    ("HAL", "Hindustan Aeronautics"), ("BHEL", "Bharat Heavy Electricals"),
+    ("BAJAJFINSV", "Bajaj Finserv"), ("HDFCLIFE", "HDFC Life Insurance"),
+    ("SBILIFE", "SBI Life Insurance"), ("ICICIGI", "ICICI Lombard"),
+    ("ICICIPRULI", "ICICI Prudential Life"), ("CHOLAFIN", "Cholamandalam Investment"),
+    ("SHRIRAMFIN", "Shriram Finance"), ("INDUSINDBK", "IndusInd Bank"),
+    ("BANKBARODA", "Bank of Baroda"), ("PNB", "Punjab National Bank"),
+    ("CANBK", "Canara Bank"), ("UNIONBANK", "Union Bank of India"),
+    ("MUTHOOTFIN", "Muthoot Finance"), ("PFC", "Power Finance Corp"),
+    ("RECLTD", "REC Limited"), ("IRCTC", "IRCTC"),
+    ("INDHOTEL", "Indian Hotels"), ("JUBLFOOD", "Jubilant FoodWorks"),
+    ("PAGEIND", "Page Industries"), ("POLYCAB", "Polycab India"),
+    ("DIXON", "Dixon Technologies"), ("ASTRAL", "Astral"),
+    ("SUPREMEIND", "Supreme Industries"), ("SRF", "SRF Limited"),
+    ("PIIND", "PI Industries"), ("DEEPAKNTR", "Deepak Nitrite"),
+    ("NAVINFLUOR", "Navin Fluorine"), ("VINATIORGA", "Vinati Organics"),
+    ("TATAPOWER", "Tata Power"), ("TORNTPOWER", "Torrent Power"),
+    ("VBL", "Varun Beverages"), ("ZOMATO", "Eternal / Zomato"),
+    ("NYKAA", "FSN E-Commerce"), ("MAXHEALTH", "Max Healthcare"),
+    ("MANKIND", "Mankind Pharma"), ("ALKEM", "Alkem Laboratories"),
+    ("BIOCON", "Biocon"), ("GLENMARK", "Glenmark Pharma"),
+    ("CONCOR", "Container Corp of India"), ("SOLARINDS", "Solar Industries"),
+    ("TIINDIA", "Tube Investments"), ("LALPATHLAB", "Dr Lal PathLabs"),
+    ("METROPOLIS", "Metropolis Healthcare"), ("CDSL", "CDSL"),
+    ("BSE", "BSE Limited"), ("ANGELONE", "Angel One"),
+    ("MCX", "Multi Commodity Exchange"), ("KFINTECH", "KFin Technologies"),
 ]
 
 
-# ==============================================================================
-# 1. FULL UNIVERSE LOADER (NSE + BSE)
-# ==============================================================================
+def clamp(val: float, lo: float = 0.0, hi: float = 100.0) -> float:
+    return max(lo, min(hi, float(val)))
+
+
+def safe_float(val: Any) -> Optional[float]:
+    try:
+        if val is None:
+            return None
+        f = float(val)
+        return f if math.isfinite(f) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def next_trading_day_label(now_ist: datetime) -> str:
+    d = now_ist.date() + timedelta(days=1)
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    return d.strftime("%a, %d %b %Y")
+
+
+def norm_company_name(name: str) -> str:
+    s = str(name or "").lower()
+    for token in ("limited", "ltd.", "ltd", "india", "the", ".", ",", "&", "-"):
+        s = s.replace(token, " ")
+    return " ".join(s.split())
+
+
+def compute_rsi(close: pd.Series, period: int = 14) -> float:
+    delta = close.diff()
+    gain = delta.clip(lower=0.0)
+    loss = (-delta).clip(lower=0.0)
+    avg_gain = gain.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
+    rs = avg_gain / avg_loss.replace(0.0, np.nan)
+    rsi = 100.0 - (100.0 / (1.0 + rs))
+    last = rsi.iloc[-1]
+    if pd.isna(last) or not math.isfinite(float(last)):
+        return 50.0
+    return float(last)
+
+
 def fetch_nse_symbols() -> List[Dict[str, str]]:
-    """Downloads official NSE EQUITY_L.csv (all active EQ-series equities)."""
     url = "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv"
     headers = {
         "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
         ),
-        "Accept": "text/csv,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept": "text/csv,application/csv,text/plain,*/*",
+        "Accept-Language": "en-US,en;q=0.9",
         "Referer": "https://www.nseindia.com/",
     }
     try:
-        session = requests.Session()
-        session.headers.update(headers)
-        # Prime cookies softly, then fetch CSV
+        sess = requests.Session()
+        sess.headers.update(headers)
         try:
-            session.get("https://www.nseindia.com", timeout=10)
+            sess.get("https://www.nseindia.com", timeout=8)
         except Exception:
             pass
-        resp = session.get(url, timeout=20)
+        resp = sess.get(url, timeout=15)
         resp.raise_for_status()
-        df = pd.read_csv(io.BytesIO(resp.content))
+        df = pd.read_csv(io.StringIO(resp.text))
         df.columns = [c.strip().upper() for c in df.columns]
         if "SERIES" in df.columns:
             df = df[df["SERIES"].astype(str).str.strip().isin(["EQ", "BE"])]
-        rows = []
-        for _, r in df.iterrows():
-            sym = str(r.get("SYMBOL", "")).strip()
-            name = str(r.get("NAME OF COMPANY", sym)).strip()
-            if sym and sym.isascii():
-                rows.append({
-                    "ticker": sym,
-                    "yf_symbol": f"{sym}.NS",
-                    "name": name,
-                    "exchange": "NSE",
-                })
-        print(f"[Universe] Loaded {len(rows)} NSE equities from EQUITY_L.csv")
-        return rows
+        out: List[Dict[str, str]] = []
+        for _, row in df.iterrows():
+            sym = str(row.get("SYMBOL", "")).strip()
+            name = str(row.get("NAME OF COMPANY", sym)).strip()
+            if not sym or not sym.isascii():
+                continue
+            out.append({
+                "ticker": sym,
+                "yf_symbol": f"{sym}.NS",
+                "name": name,
+                "exchange": "NSE",
+            })
+        if len(out) >= 500:
+            print(f"[Universe] Loaded {len(out)} NSE equities from EQUITY_L.csv")
+            return out
+        print(f"[Universe] NSE CSV too small ({len(out)}); using expanded fallback ({len(FALLBACK_NSE_UNIVERSE)})")
     except Exception as exc:
-        print(f"[Universe] NSE CSV download failed ({exc}); using fallback seed.")
-        return [
-            {"ticker": s, "yf_symbol": f"{s}.NS", "name": s, "exchange": "NSE"}
-            for s in FALLBACK_NSE_UNIVERSE
-        ]
+        print(f"[Universe] NSE CSV fetch failed ({exc}); using expanded fallback ({len(FALLBACK_NSE_UNIVERSE)})")
+
+    return [
+        {"ticker": sym, "yf_symbol": f"{sym}.NS", "name": name, "exchange": "NSE"}
+        for sym, name in FALLBACK_NSE_UNIVERSE
+    ]
 
 
 def fetch_bse_exclusive_symbols(nse_names_norm: set) -> List[Dict[str, str]]:
-    """
-    Adds BSE-only active equities so total coverage spans ~5,000+ companies.
-    Uses optional local `bse_equity.csv` if present, otherwise tries `bsedata`.
-    """
     if not CONFIG["use_bse_exclusive"]:
         return []
 
-    def norm_name(s: str) -> str:
-        s = str(s).lower()
-        for token in ("limited", "ltd.", "ltd", "india", "the", ".", ",", "&", "-"):
-            s = s.replace(token, " ")
-        return " ".join(s.split())
-
-    rows: List[Dict[str, str]] = []
     csv_path = CONFIG["bse_csv_fallback"]
-
-    if os.path.exists(csv_path):
+    if csv_path and os.path.exists(csv_path):
         try:
             df = pd.read_csv(csv_path)
-            df.columns = [c.strip() for c in df.columns]
-            id_col = next((c for c in df.columns if "security id" in c.lower() or "symbol" in c.lower()), None)
-            code_col = next((c for c in df.columns if "security code" in c.lower() or "scrip" in c.lower()), None)
-            name_col = next((c for c in df.columns if "issuer" in c.lower() or "name" in c.lower()), None)
-            for _, r in df.iterrows():
-                name = str(r.get(name_col, "")).strip() if name_col else ""
-                sec_id = str(r.get(id_col, "")).strip() if id_col else ""
-                code = str(r.get(code_col, "")).strip() if code_col else ""
-                if not name or norm_name(name) in nse_names_norm:
+            cols = {c.lower().strip(): c for c in df.columns}
+            id_col = next((cols[k] for k in cols if "security id" in k or "symbol" in k), None)
+            code_col = next((cols[k] for k in cols if "code" in k or "scrip" in k), None)
+            name_col = next((cols[k] for k in cols if "issuer" in k or "name" in k), None)
+            out: List[Dict[str, str]] = []
+            for _, row in df.iterrows():
+                cname = str(row.get(name_col, "")).strip() if name_col else ""
+                if norm_company_name(cname) in nse_names_norm:
                     continue
-                yf_sym = f"{sec_id}.BO" if sec_id and sec_id != "nan" else (f"{code}.BO" if code else "")
-                if yf_sym:
-                    rows.append({
-                        "ticker": sec_id if sec_id and sec_id != "nan" else code,
-                        "yf_symbol": yf_sym,
-                        "name": name,
-                        "exchange": "BSE",
-                    })
-            print(f"[Universe] Loaded {len(rows)} BSE-exclusive equities from {csv_path}")
-            return rows
+                sec_id = str(row.get(id_col, "")).strip() if id_col else ""
+                code = str(row.get(code_col, "")).strip() if code_col else ""
+                yf_base = sec_id or code
+                if not yf_base or not yf_base.isascii():
+                    continue
+                out.append({
+                    "ticker": yf_base,
+                    "yf_symbol": f"{yf_base}.BO",
+                    "name": cname or yf_base,
+                    "exchange": "BSE",
+                })
+            print(f"[Universe] Loaded {len(out)} BSE-exclusive equities from {csv_path}")
+            return out
         except Exception as exc:
-            print(f"[Universe] Failed reading {csv_path}: {exc}")
+            print(f"[Universe] Local BSE CSV read failed: {exc}")
 
-    # Automatic fallback via bsedata scrip code map
     try:
         from bsedata.bse import BSE  # type: ignore
 
         bse = BSE(update_codes=True)
-        codes: Dict[str, str] = bse.getScripCodes()
+        codes = bse.getScripCodes() or {}
+        out = []
+        skip_words = ("BOND", "NCD", "DEBENTURE", "G-SEC", "TBILL", "SDL")
         for scrip_code, company_name in codes.items():
-            if not scrip_code or not company_name:
+            cname_up = str(company_name or "").upper()
+            if any(w in cname_up for w in skip_words):
                 continue
-            if norm_name(company_name) in nse_names_norm:
+            if norm_company_name(company_name) in nse_names_norm:
                 continue
-            # Skip obvious debt/ETF/bond entries
-            upper_name = company_name.upper()
-            if any(k in upper_name for k in ("BOND", "NCD", "DEBENTURE", "G-SEC", "TBILL", "SDL")):
+            code = str(scrip_code).strip()
+            if not code:
                 continue
-            rows.append({
-                "ticker": str(scrip_code).strip(),
-                "yf_symbol": f"{str(scrip_code).strip()}.BO",
+            out.append({
+                "ticker": code,
+                "yf_symbol": f"{code}.BO",
                 "name": str(company_name).strip(),
                 "exchange": "BSE",
             })
-        print(f"[Universe] Loaded {len(rows)} BSE-exclusive equities via bsedata")
+        print(f"[Universe] Loaded {len(out)} BSE-exclusive equities via bsedata")
+        return out
     except Exception as exc:
-        print(f"[Universe] BSE list unavailable ({exc}); continuing with NSE only.")
-    return rows
+        print(f"[Universe] bsedata unavailable ({exc}); continuing with NSE only")
+        return []
 
 
-# ==============================================================================
-# 2. MACRO CONTEXT (GLOBAL + INDIA CUES)
-# ==============================================================================
 def fetch_macro_snapshot() -> Dict[str, float]:
-    """Pulls live overnight US cues, FX, oil, and Nifty 50 change."""
-    tickers = {
-        "nifty_chg": "^NSEI",
-        "sp500_chg": "^GSPC",
-        "nasdaq_chg": "^IXIC",
-        "usdinr": "INR=X",
-        "brent": "BZ=F",
-        "us10y": "^TNX",
-    }
-    snap: Dict[str, float] = {
+    defaults = {
         "nifty_chg": 0.0,
         "sp500_chg": 0.0,
         "nasdaq_chg": 0.0,
@@ -222,169 +295,159 @@ def fetch_macro_snapshot() -> Dict[str, float]:
         "brent": 75.0,
         "us10y": 4.5,
     }
-    try:
-        raw = yf.download(
-            list(tickers.values()), period="5d", interval="1d",
-            group_by="ticker", progress=False, threads=True, auto_adjust=False
-        )
-        for key, sym in tickers.items():
-            try:
-                sub = raw[sym]["Close"].dropna()
-                if len(sub) >= 2:
-                    last, prev = float(sub.iloc[-1]), float(sub.iloc[-2])
-                    pct = ((last - prev) / prev) * 100.0 if prev > 0 else 0.0
-                    if key in ("usdinr", "brent", "us10y"):
-                        snap[key] = round(last, 2)
-                        if key == "usdinr":
-                            snap["usdinr_chg"] = round(pct, 2)
-                    else:
-                        snap[key] = round(pct, 2)
-            except Exception:
+    mapping = {
+        "nifty_chg": "^NSEI",
+        "sp500_chg": "^GSPC",
+        "nasdaq_chg": "^IXIC",
+        "usdinr": "INR=X",
+        "brent": "BZ=F",
+        "us10y": "^TNX",
+    }
+    out = dict(defaults)
+    for key, sym in mapping.items():
+        try:
+            hist = yf.Ticker(sym).history(period="5d", interval="1d")
+            if hist is None or hist.empty or "Close" not in hist:
                 continue
-    except Exception as exc:
-        print(f"[Macro] Warning: macro fetch partial ({exc})")
-    print(f"[Macro] Snapshot: {snap}")
-    return snap
+            closes = hist["Close"].dropna()
+            if len(closes) == 0:
+                continue
+            last = float(closes.iloc[-1])
+            prev = float(closes.iloc[-2]) if len(closes) >= 2 else last
+            chg = ((last - prev) / prev * 100.0) if prev > 0 else 0.0
+            if key in ("nifty_chg", "sp500_chg", "nasdaq_chg"):
+                out[key] = round(chg, 2)
+            elif key == "usdinr":
+                out["usdinr"] = round(last, 2)
+                out["usdinr_chg"] = round(chg, 2)
+            else:
+                out[key] = round(last, 2)
+        except Exception:
+            continue
+    print(f"[Macro] {out}")
+    return out
 
 
-# ==============================================================================
-# 3. STAGE 1 — FAST VECTORIZED TECHNICAL PRE-SCREEN (ALL 5,000+ TICKERS)
-# ==============================================================================
-def compute_rsi(closes: pd.Series, period: int = 14) -> float:
-    if len(closes) < period + 1:
-        return 50.0
-    delta = closes.diff()
-    gain = delta.clip(lower=0).ewm(alpha=1 / period, adjust=False).mean()
-    loss = (-delta.clip(upper=0)).ewm(alpha=1 / period, adjust=False).mean()
-    last_gain, last_loss = float(gain.iloc[-1]), float(loss.iloc[-1])
-    if last_loss == 0:
-        return 100.0
-    rs = last_gain / last_loss
-    return 100.0 - (100.0 / (1.0 + rs))
-
-
-def clamp(val: float, lo: float = 0.0, hi: float = 100.0) -> float:
-    return max(lo, min(hi, val))
-
-
-def extract_ticker_df(batch_df: pd.DataFrame, sym: str, single: bool) -> Optional[pd.DataFrame]:
+def extract_ticker_df(data: pd.DataFrame, sym: str, batch_len: int) -> Optional[pd.DataFrame]:
+    if data is None or data.empty:
+        return None
     try:
-        if single:
-            sub = batch_df.copy()
-        else:
-            if not isinstance(batch_df.columns, pd.MultiIndex):
-                return None
-            if sym in batch_df.columns.get_level_values(0):
-                sub = batch_df[sym].copy()
-            elif sym in batch_df.columns.get_level_values(1):
-                sub = batch_df.xs(sym, axis=1, level=1).copy()
+        if batch_len == 1:
+            return data.dropna(subset=["Close"])
+        if isinstance(data.columns, pd.MultiIndex):
+            if sym in data.columns.get_level_values(0):
+                sub = data[sym]
+            elif sym in data.columns.get_level_values(1):
+                sub = data.xs(sym, axis=1, level=1)
             else:
                 return None
-        if sub is None or sub.empty or "Close" not in sub.columns:
-            return None
-        return sub.dropna(subset=["Close", "High", "Low", "Volume"])
+            return sub.dropna(subset=["Close"])
+        return None
     except Exception:
         return None
 
 
-def score_technical_row(meta: Dict[str, str], df: pd.DataFrame) -> Optional[Dict]:
-    if len(df) < CONFIG["min_history_days"]:
+def score_stage1(df: pd.DataFrame) -> Optional[Dict[str, float]]:
+    if df is None or len(df) < CONFIG["min_history_days"]:
         return None
-
     close = df["Close"].astype(float)
     high = df["High"].astype(float)
     low = df["Low"].astype(float)
-    vol = df["Volume"].astype(float)
+    vol = df["Volume"].astype(float).fillna(0.0)
 
     ltp = float(close.iloc[-1])
-    prev = float(close.iloc[-2]) if len(close) >= 2 else ltp
-    if not (math.isfinite(ltp) and ltp >= CONFIG["min_price_inr"] and prev > 0):
+    prev = float(close.iloc[-2])
+    if not (math.isfinite(ltp) and math.isfinite(prev)) or ltp < CONFIG["min_price_inr"] or prev <= 0:
         return None
 
-    avg_vol_20 = float(vol.iloc[-21:-1].mean()) if len(vol) >= 21 else float(vol.mean())
+    avg_vol_20 = float(vol.tail(20).mean())
     last_vol = float(vol.iloc[-1])
     avg_turnover_cr = (avg_vol_20 * ltp) / 1e7
     if avg_turnover_cr < CONFIG["min_avg_turnover_cr"]:
         return None
 
     ret_1d = ((ltp - prev) / prev) * 100.0
-    ret_5d = ((ltp - float(close.iloc[-6])) / float(close.iloc[-6])) * 100.0 if len(close) >= 6 else ret_1d
-    ret_20d = ((ltp - float(close.iloc[-21])) / float(close.iloc[-21])) * 100.0 if len(close) >= 21 else ret_5d
-
-    vol_ratio = last_vol / avg_vol_20 if avg_vol_20 > 0 else 1.0
-    day_high, day_low = float(high.iloc[-1]), float(low.iloc[-1])
-    close_strength = (ltp - day_low) / (day_high - day_low) if (day_high - day_low) > 0 else 0.5
-
-    sma20 = float(close.iloc[-20:].mean())
-    sma50 = float(close.iloc[-50:].mean()) if len(close) >= 50 else sma20
     rsi = compute_rsi(close, 14)
-
-    # Filter out extreme overbought blow-offs and deep falling knives
-    if rsi > CONFIG["max_rsi_blowoff"] or ret_1d < -3.0:
+    if rsi > CONFIG["max_rsi_blowoff"]:
         return None
 
-    # Normalized sub-scores (0–100)
-    s_1d = clamp(50.0 + ret_1d * 8.0)
-    s_5d = clamp(50.0 + ret_5d * 4.5)
-    s_20d = clamp(50.0 + ret_20d * 2.2)
-    s_vol = clamp((vol_ratio - 0.6) * 42.0)
-    s_cls = clamp(close_strength * 100.0)
-    s_sma = clamp(50.0 + ((ltp / sma20 - 1.0) * 300.0) + ((sma20 / sma50 - 1.0) * 200.0))
-    # Sweet-spot RSI between 52 and 70 scores highest
-    if 52.0 <= rsi <= 70.0:
-        s_rsi = 90.0 - abs(rsi - 61.0) * 1.5
-    elif rsi < 52.0:
-        s_rsi = clamp(40.0 + (rsi - 30.0) * 2.0)
+    day_high = float(high.iloc[-1])
+    day_low = float(low.iloc[-1])
+    rng = day_high - day_low
+    close_strength = ((ltp - day_low) / rng) if rng > 0 else 0.5
+
+    # Reject falling knives unless buyers clearly reclaimed >= 70% of intraday range
+    if ret_1d < CONFIG["max_daily_drop_pct"] and close_strength < 0.70:
+        return None
+
+    ret_5d = ((ltp / float(close.iloc[-6])) - 1.0) * 100.0 if len(close) >= 6 else ret_1d
+    ret_20d = ((ltp / float(close.iloc[-21])) - 1.0) * 100.0 if len(close) >= 21 else ret_5d
+    vol_ratio = (last_vol / avg_vol_20) if avg_vol_20 > 0 else 1.0
+
+    sma20 = float(close.tail(20).mean())
+    sma50 = float(close.tail(50).mean()) if len(close) >= 50 else sma20
+    support = float(min(day_low, low.tail(5).min()))
+    resistance_60 = float(high.tail(60).max())
+
+    # Sub-scores (0..100)
+    mom_1d = clamp(50.0 + ret_1d * 7.5)
+    mom_5d = clamp(50.0 + ret_5d * 4.0)
+    mom_20d = clamp(50.0 + ret_20d * 2.0)
+
+    # FIXED: Signed volume accumulation — heavy volume on down days SUBTRACTS points!
+    if ret_1d >= 0.0:
+        signed_vol_accum = clamp(50.0 + (vol_ratio - 1.0) * 35.0)
     else:
-        s_rsi = clamp(80.0 - (rsi - 70.0) * 4.5)
+        # Distribution penalty: selling on high volume drops score steeply
+        signed_vol_accum = clamp(45.0 - max(0.0, vol_ratio - 0.8) * 35.0 - abs(ret_1d) * 5.0)
+
+    close_str_sc = clamp(close_strength * 100.0)
+    trend_sma = clamp(50.0 + ((ltp / sma20 - 1.0) * 280.0) + ((sma20 / sma50 - 1.0) * 180.0))
+
+    if 45.0 <= rsi <= 68.0:
+        rsi_quality = 90.0 - abs(rsi - 56.5) * 1.2
+    elif rsi < 45.0:
+        # Mild pullback in a quality stock is okay; deep oversold gets modest score
+        rsi_quality = clamp(45.0 + (rsi - 25.0) * 1.8)
+    else:
+        rsi_quality = clamp(80.0 - (rsi - 68.0) * 4.5)
 
     tech_score = (
-        s_1d * TECH_WEIGHTS["mom_1d"]
-        + s_5d * TECH_WEIGHTS["mom_5d"]
-        + s_20d * TECH_WEIGHTS["mom_20d"]
-        + s_vol * TECH_WEIGHTS["vol_surge"]
-        + s_cls * TECH_WEIGHTS["close_strength"]
-        + s_sma * TECH_WEIGHTS["trend_sma"]
-        + s_rsi * TECH_WEIGHTS["rsi_quality"]
+        TECH_WEIGHTS["mom_1d"] * mom_1d
+        + TECH_WEIGHTS["mom_5d"] * mom_5d
+        + TECH_WEIGHTS["mom_20d"] * mom_20d
+        + TECH_WEIGHTS["signed_vol_accum"] * signed_vol_accum
+        + TECH_WEIGHTS["close_strength"] * close_str_sc
+        + TECH_WEIGHTS["trend_sma"] * trend_sma
+        + TECH_WEIGHTS["rsi_quality"] * rsi_quality
     )
 
-    support = float(min(day_low, low.iloc[-5:].min()))
-    resistance = float(high.iloc[-60:].max() if len(high) >= 60 else high.max())
-
     return {
-        **meta,
-        "ltp": round(ltp, 2),
-        "chg": round(ret_1d, 2),
-        "ret_5d": round(ret_5d, 2),
-        "ret_20d": round(ret_20d, 2),
-        "vol_ratio": round(vol_ratio, 2),
-        "avg_turnover_cr": round(avg_turnover_cr, 2),
-        "close_strength": round(close_strength, 2),
-        "rsi": round(rsi, 1),
-        "sma20": round(sma20, 2),
-        "sma50": round(sma50, 2),
-        "support": round(support, 2),
-        "resistance": round(resistance, 2),
-        "tech_score": round(tech_score, 2),
+        "ltp": ltp,
+        "ret_1d": ret_1d,
+        "ret_5d": ret_5d,
+        "ret_20d": ret_20d,
+        "vol_ratio": vol_ratio,
+        "avg_turnover_cr": avg_turnover_cr,
+        "rsi": rsi,
+        "close_strength": close_strength,
+        "sma20": sma20,
+        "sma50": sma50,
+        "support": support,
+        "resistance_60": resistance_60,
+        "tech_score": tech_score,
     }
 
 
-def run_stage1_scan(universe: List[Dict[str, str]]) -> Tuple[List[Dict], int]:
-    """Scans the entire NSE + BSE universe in fast batched downloads."""
-    batch_size = CONFIG["batch_size"]
-    candidates: List[Dict] = []
-    liquid_count = 0
-    total = len(universe)
-
-    for start in range(0, total, batch_size):
-        chunk = universe[start : start + batch_size]
-        syms = [c["yf_symbol"] for c in chunk]
-        batch_num = start // batch_size + 1
-        total_batches = math.ceil(total / batch_size)
-        print(f"[Stage 1] Batch {batch_num}/{total_batches} ({len(syms)} tickers)...")
+def run_stage1_scan(universe: List[Dict[str, str]]) -> Tuple[List[Dict[str, Any]], int]:
+    passed: List[Dict[str, Any]] = []
+    bs = CONFIG["batch_size"]
+    for i in range(0, len(universe), bs):
+        batch = universe[i : i + bs]
+        yf_syms = [x["yf_symbol"] for x in batch]
         try:
             data = yf.download(
-                syms,
+                yf_syms,
                 period="3mo",
                 interval="1d",
                 group_by="ticker",
@@ -393,243 +456,458 @@ def run_stage1_scan(universe: List[Dict[str, str]]) -> Tuple[List[Dict], int]:
                 auto_adjust=False,
             )
         except Exception as exc:
-            print(f"[Stage 1] Batch {batch_num} failed: {exc}")
+            print(f"[Stage1] Batch {i // bs + 1} failed: {exc}")
             continue
 
-        single = len(syms) == 1
-        for meta in chunk:
-            df = extract_ticker_df(data, meta["yf_symbol"], single)
-            if df is None:
-                continue
-            scored = score_technical_row(meta, df)
-            if scored is not None:
-                liquid_count += 1
-                candidates.append(scored)
+        for item in batch:
+            sub = extract_ticker_df(data, item["yf_symbol"], len(yf_syms))
+            metrics = score_stage1(sub)
+            if metrics is not None:
+                merged = dict(item)
+                merged.update(metrics)
+                passed.append(merged)
 
-        time.sleep(CONFIG["batch_pause_sec"])
+        if CONFIG["batch_pause_sec"] > 0 and i + bs < len(universe):
+            time.sleep(CONFIG["batch_pause_sec"])
 
-    candidates.sort(key=lambda x: x["tech_score"], reverse=True)
-    print(f"[Stage 1] Liquid stocks passing filter: {liquid_count} / {total}")
-    return candidates[: CONFIG["top_finalists"]], liquid_count
+    passed.sort(key=lambda x: x["tech_score"], reverse=True)
+    return passed[: CONFIG["top_finalists"]], len(passed)
 
 
-# ==============================================================================
-# 4. STAGE 2 — DEEP FUNDAMENTAL + NEWS ANALYST PASS (TOP 25 FINALISTS)
-# ==============================================================================
-def macro_sector_score(sector: str, macro: Dict[str, float]) -> Tuple[float, List[str]]:
-    sec_up = sector.lower()
+def is_financial_sector(sector: str, industry: str) -> bool:
+    txt = f"{sector} {industry}".lower()
+    return any(k in txt for k in ("bank", "financial", "insurance", "credit", "nbfc", "capital market"))
+
+
+def score_moat_profitability(info: Dict[str, Any]) -> Tuple[float, Optional[float], Optional[float], Optional[float]]:
+    """Buffett Pillar 1: Durable economic moat via high ROE & strong operating/net margins."""
+    roe = safe_float(info.get("returnOnEquity"))
+    op_m = safe_float(info.get("operatingMargins"))
+    net_m = safe_float(info.get("profitMargins"))
+
+    # ROE score (0..100): >=25% -> 95+, 15% -> 70, <8% -> weak
+    if roe is None:
+        roe_sc = 48.0
+    else:
+        roe_pct = roe * 100.0 if abs(roe) <= 2.5 else roe
+        roe_sc = clamp(25.0 + roe_pct * 3.0)
+
+    if op_m is None:
+        op_sc = 50.0
+    else:
+        op_pct = op_m * 100.0 if abs(op_m) <= 1.5 else op_m
+        op_sc = clamp(25.0 + op_pct * 2.8)
+
+    if net_m is None:
+        net_sc = 50.0
+    else:
+        net_pct = net_m * 100.0 if abs(net_m) <= 1.5 else net_m
+        net_sc = clamp(25.0 + net_pct * 3.5)
+
+    score = 0.45 * roe_sc + 0.30 * op_sc + 0.25 * net_sc
+    roe_out = (roe * 100.0 if abs(roe) <= 2.5 else roe) if roe is not None else None
+    op_out = (op_m * 100.0 if abs(op_m) <= 1.5 else op_m) if op_m is not None else None
+    net_out = (net_m * 100.0 if abs(net_m) <= 1.5 else net_m) if net_m is not None else None
+    return clamp(score), roe_out, op_out, net_out
+
+
+def score_balance_sheet(info: Dict[str, Any], is_fin: bool) -> Tuple[float, Optional[float], Optional[float]]:
+    """Buffett Pillar 2: Financial fortress (low leverage for non-banks, solid liquidity)."""
+    de = safe_float(info.get("debtToEquity"))
+    cr = safe_float(info.get("currentRatio"))
+
+    if is_fin:
+        # Banks/NBFCs naturally carry leverage; evaluate neutrally unless missing
+        return 62.0, de, cr
+
+    if de is None:
+        de_sc = 55.0
+    elif de <= 20:
+        de_sc = 95.0
+    elif de <= 50:
+        de_sc = 82.0
+    elif de <= 100:
+        de_sc = 62.0
+    elif de <= 150:
+        de_sc = 40.0
+    else:
+        de_sc = 20.0
+
+    if cr is None:
+        cr_sc = 55.0
+    elif cr >= 1.8:
+        cr_sc = 92.0
+    elif cr >= 1.2:
+        cr_sc = 75.0
+    elif cr >= 0.9:
+        cr_sc = 52.0
+    else:
+        cr_sc = 30.0
+
+    return clamp(0.65 * de_sc + 0.35 * cr_sc), de, cr
+
+
+def score_cashflow_growth(info: Dict[str, Any], is_fin: bool) -> Tuple[float, Optional[float], Optional[float], Optional[float]]:
+    """Buffett Pillar 3: Real free cash flow generation & consistent earnings/revenue compounding."""
+    fcf = safe_float(info.get("freeCashflow"))
+    mcap = safe_float(info.get("marketCap"))
+    eg = safe_float(info.get("earningsGrowth"))
+    rg = safe_float(info.get("revenueGrowth"))
+
+    fcf_yield_pct: Optional[float] = None
+    if is_fin:
+        fcf_sc = 60.0
+    elif fcf is not None and mcap is not None and mcap > 0:
+        fcf_yield_pct = (fcf / mcap) * 100.0
+        if fcf_yield_pct >= 5.0:
+            fcf_sc = 95.0
+        elif fcf_yield_pct >= 2.5:
+            fcf_sc = 80.0
+        elif fcf_yield_pct > 0.0:
+            fcf_sc = 65.0
+        else:
+            fcf_sc = 28.0
+    else:
+        fcf_sc = 50.0
+
+    eg_pct = (eg * 100.0) if (eg is not None and abs(eg) <= 5.0) else eg
+    rg_pct = (rg * 100.0) if (rg is not None and abs(rg) <= 5.0) else rg
+
+    eg_sc = clamp(50.0 + eg_pct * 1.8) if eg_pct is not None else 50.0
+    rg_sc = clamp(50.0 + rg_pct * 2.2) if rg_pct is not None else 50.0
+
+    return clamp(0.40 * fcf_sc + 0.35 * eg_sc + 0.25 * rg_sc), fcf_yield_pct, eg_pct, rg_pct
+
+
+def score_margin_of_safety(info: Dict[str, Any], ltp: float) -> Tuple[float, Optional[float], Optional[float], Optional[float], Optional[float]]:
+    """Buffett Pillar 4: Reasonable price & margin of safety (Forward/Trailing P/E, P/B, PEG, 52W pullback)."""
+    trail_pe = safe_float(info.get("trailingPE"))
+    fwd_pe = safe_float(info.get("forwardPE"))
+    pb = safe_float(info.get("priceToBook"))
+    peg = safe_float(info.get("pegRatio"))
+    high_52 = safe_float(info.get("fiftyTwoWeekHigh"))
+
+    pe_used = fwd_pe if (fwd_pe is not None and 0 < fwd_pe < 200) else (trail_pe if (trail_pe is not None and trail_pe > 0) else None)
+    if pe_used is None:
+        pe_sc = 45.0
+    elif pe_used <= 15:
+        pe_sc = 95.0
+    elif pe_used <= 22:
+        pe_sc = 84.0
+    elif pe_used <= 30:
+        pe_sc = 70.0
+    elif pe_used <= 42:
+        pe_sc = 52.0
+    elif pe_used <= 60:
+        pe_sc = 34.0
+    else:
+        pe_sc = 18.0
+
+    if pb is None or pb <= 0:
+        pb_sc = 50.0
+    elif pb <= 2.5:
+        pb_sc = 90.0
+    elif pb <= 4.5:
+        pb_sc = 72.0
+    elif pb <= 8.0:
+        pb_sc = 52.0
+    else:
+        pb_sc = 30.0
+
+    if peg is None or peg <= 0:
+        peg_sc = 50.0
+    elif peg <= 1.2:
+        peg_sc = 92.0
+    elif peg <= 2.0:
+        peg_sc = 72.0
+    elif peg <= 3.0:
+        peg_sc = 48.0
+    else:
+        peg_sc = 28.0
+
+    # Reward sensible 5%–22% pullback from 52W high (not chasing euphoric tops or broken crashes)
+    drawdown_pct: Optional[float] = None
+    if high_52 and high_52 > 0:
+        drawdown_pct = ((ltp - high_52) / high_52) * 100.0
+        if -22.0 <= drawdown_pct <= -4.0:
+            dd_sc = 82.0
+        elif -4.0 < drawdown_pct <= 0.0:
+            dd_sc = 64.0
+        elif -35.0 <= drawdown_pct < -22.0:
+            dd_sc = 58.0
+        else:
+            dd_sc = 40.0
+    else:
+        dd_sc = 50.0
+
+    score = 0.45 * pe_sc + 0.20 * pb_sc + 0.20 * peg_sc + 0.15 * dd_sc
+    return clamp(score), fwd_pe, pb, peg, drawdown_pct
+
+
+def macro_sector_score(sector: str, industry: str, ticker: str, macro: Dict[str, float]) -> Tuple[float, List[str], List[str]]:
     score = 55.0
     notes: List[str] = []
+    warnings: List[str] = []
+    txt = f"{sector} {industry}".lower()
+    sym = ticker.upper()
 
-    if any(k.lower() in sec_up for k in SECTOR_MACRO_KEYWORDS["IT"]):
-        if macro.get("nasdaq_chg", 0) > 0:
-            score += 18
-            notes.append(f"Nasdaq closed +{macro['nasdaq_chg']:.2f}%, supporting Indian IT sentiment")
-        if macro.get("usdinr_chg", 0) > 0.15:
-            score += 12
-            notes.append(f"Weaker rupee (₹{macro['usdinr']:.2f}/USD) boosts export margins")
-    elif any(k.lower() in sec_up for k in SECTOR_MACRO_KEYWORDS["PHARMA"]):
-        score += 10
-        notes.append("Defensive healthcare demand with natural USD revenue hedge")
-        if macro.get("usdinr_chg", 0) > 0.15:
-            score += 10
-    elif any(k.lower() in sec_up for k in SECTOR_MACRO_KEYWORDS["BANK"]):
-        if macro.get("nifty_chg", 0) >= 0:
-            score += 14
-            notes.append("Healthy index breadth supports large-cap financials")
-    elif any(k.lower() in sec_up for k in SECTOR_MACRO_KEYWORDS["POWER"]):
-        score += 10
-        notes.append("Regulated utility cash flows cushion global rate volatility")
-    elif any(k.lower() in sec_up for k in SECTOR_MACRO_KEYWORDS["AUTO"]):
-        if macro.get("brent", 80) < 85:
-            score += 10
-            notes.append(f"Manageable Brent crude (${macro['brent']:.1f}/bbl) supports auto margins")
+    brent = macro.get("brent", 75.0)
+    usdinr_chg = macro.get("usdinr_chg", 0.0)
+    nasdaq_chg = macro.get("nasdaq_chg", 0.0)
+    nifty_chg = macro.get("nifty_chg", 0.0)
 
-    return clamp(score), notes
+    if any(k in txt for k in ("tech", "software", "it services")):
+        if nasdaq_chg > 0:
+            score += 14.0
+            notes.append(f"IT tailwind: Nasdaq closed +{nasdaq_chg:.2f}%.")
+        if usdinr_chg > 0.15:
+            score += 10.0
+            notes.append(f"Rupee softness ({macro['usdinr']:.2f}) supports IT export margins.")
+    elif any(k in txt for k in ("health", "pharma")):
+        score += 10.0
+        notes.append("Defensive healthcare/pharma demand cushions broader market swings.")
+        if usdinr_chg > 0.15:
+            score += 8.0
+    elif sym in ("BPCL", "IOC", "HINDPETRO", "ASIANPAINT", "BERGEPAINT", "INDIGO"):
+        if brent >= 88.0:
+            score -= 22.0
+            warnings.append(f"Brent crude at ${brent:.2f}/bbl pressures input/refining margins.")
+        elif brent <= 78.0:
+            score += 12.0
+            notes.append(f"Benign crude (${brent:.2f}/bbl) supports margin expansion.")
+    elif any(k in txt for k in ("bank", "financial")):
+        if nifty_chg >= 0:
+            score += 10.0
+            notes.append("Positive benchmark breadth supports financials.")
+        elif nifty_chg <= -0.35:
+            score -= 10.0
+            warnings.append(f"Weak Nifty session ({nifty_chg:.2f}%) weighs on high-beta financials.")
+    elif any(k in txt for k in ("utility", "power")):
+        score += 6.0
+        notes.append("Regulated utility cash flows offer defensive stability.")
+    elif any(k in txt for k in ("auto", "vehicle")):
+        if brent < 85.0:
+            score += 8.0
+        elif brent >= 90.0:
+            score -= 8.0
+            warnings.append(f"Elevated crude (${brent:.2f}/bbl) is a near-term sentiment drag for autos.")
+
+    return clamp(score), notes, warnings
 
 
-def parse_news(raw_news: List[dict]) -> List[Dict[str, str]]:
-    items = []
-    for entry in (raw_news or [])[:4]:
-        # Handle both legacy and newer yfinance news schemas
-        content = entry.get("content", {}) if isinstance(entry.get("content"), dict) else {}
-        title = entry.get("title") or content.get("title") or ""
-        publisher = entry.get("publisher") or (content.get("provider") or {}).get("displayName") or "Market News"
-        link = (
-            entry.get("link")
-            or (content.get("canonicalUrl") or {}).get("url")
-            or (content.get("clickThroughUrl") or {}).get("url")
-            or ""
-        )
-        if title:
+def parse_news(tk: yf.Ticker) -> List[Dict[str, str]]:
+    items: List[Dict[str, str]] = []
+    try:
+        raw_news = getattr(tk, "news", None) or []
+        for entry in raw_news[:4]:
+            content = entry.get("content") if isinstance(entry, dict) else None
+            if isinstance(content, dict):
+                title = str(content.get("title") or entry.get("title") or "").strip()
+                prov = content.get("provider") or {}
+                pub = str(prov.get("displayName") or entry.get("publisher") or "Market News").strip()
+                canon = content.get("canonicalUrl") or content.get("clickThroughUrl") or {}
+                url = str(canon.get("url") or entry.get("link") or "").strip()
+            elif isinstance(entry, dict):
+                title = str(entry.get("title") or "").strip()
+                pub = str(entry.get("publisher") or "Market News").strip()
+                url = str(entry.get("link") or "").strip()
+            else:
+                continue
+            if not title:
+                continue
             items.append({
-                "title": str(title).strip()[:160],
-                "publisher": str(publisher).strip()[:40],
-                "url": str(link).strip(),
+                "title": title[:160],
+                "publisher": pub[:40],
+                "url": url,
             })
-    return items[:3]
+            if len(items) >= 3:
+                break
+    except Exception:
+        pass
+    return items
 
 
-def enrich_and_rank_finalists(finalists: List[Dict], macro: Dict[str, float]) -> List[Dict]:
-    enriched: List[Dict] = []
+def enrich_and_rank_finalists(finalists: List[Dict[str, Any]], macro: Dict[str, float]) -> List[Dict[str, Any]]:
+    picks: List[Dict[str, Any]] = []
     for item in finalists:
-        sym = item["yf_symbol"]
+        yf_sym = item["yf_symbol"]
         try:
-            tk = yf.Ticker(sym)
+            tk = yf.Ticker(yf_sym)
             info = tk.info or {}
-            news = parse_news(getattr(tk, "news", []) or [])
         except Exception:
-            info, news = {}, []
+            tk = None
+            info = {}
 
+        ltp = item["ltp"]
+        chg = item["ret_1d"]
+        ret_5d = item["ret_5d"]
+        vol_ratio = item["vol_ratio"]
+        avg_turnover_cr = item["avg_turnover_cr"]
+        rsi = item["rsi"]
+        close_strength = item["close_strength"]
+        sma20 = item["sma20"]
+        sma50 = item["sma50"]
+
+        name = str(info.get("shortName") or info.get("longName") or item["name"]).strip()
         sector = str(info.get("sector") or info.get("industry") or "Indian Equities").strip()
-        long_name = str(info.get("shortName") or info.get("longName") or item["name"]).strip()
-        pe = info.get("trailingPE")
-        pe_val = float(pe) if isinstance(pe, (int, float)) and pe > 0 else None
-        eps = info.get("trailingEps")
-        eps_val = round(float(eps), 2) if isinstance(eps, (int, float)) else None
-        div_raw = info.get("dividendYield")
-        # yfinance returns fraction (0.029) or percentage depending on version
-        if isinstance(div_raw, (int, float)) and div_raw >= 0:
-            div_pct = float(div_raw) * 100.0 if div_raw < 0.25 else float(div_raw)
-        else:
-            div_pct = 0.0
-        mcap = info.get("marketCap")
-        mcap_cr = round(float(mcap) / 1e7, 0) if isinstance(mcap, (int, float)) and mcap > 0 else None
-        high_52 = info.get("fiftyTwoWeekHigh")
-        low_52 = info.get("fiftyTwoWeekLow")
-        debt_to_eq = info.get("debtToEquity")
+        industry = str(info.get("industry") or "").strip()
+        is_fin = is_financial_sector(sector, industry)
 
-        # Valuation sub-score
-        if pe_val is None:
-            val_score = 48.0
-        elif pe_val <= 15:
-            val_score = 92.0
-        elif pe_val <= 25:
-            val_score = 78.0
-        elif pe_val <= 40:
-            val_score = 58.0
-        else:
-            val_score = 38.0
+        pe_val = safe_float(info.get("trailingPE"))
+        if pe_val is not None and pe_val <= 0:
+            pe_val = None
+        eps_val = safe_float(info.get("trailingEps"))
 
-        div_score = clamp(div_pct * 22.0 + 25.0)
-        macro_score, macro_notes = macro_sector_score(sector, macro)
+        div_raw = safe_float(info.get("dividendYield"))
+        div_pct = (div_raw * 100.0 if div_raw < 0.25 else div_raw) if (div_raw is not None and div_raw >= 0) else 0.0
+        div_sc = clamp(div_pct * 22.0 + 25.0)
+
+        mcap_raw = safe_float(info.get("marketCap"))
+        mcap_cr = round(mcap_raw / 1e7, 0) if (mcap_raw is not None and mcap_raw > 0) else None
+        high_52 = safe_float(info.get("fiftyTwoWeekHigh"))
+        low_52 = safe_float(info.get("fiftyTwoWeekLow"))
+
+        # Warren Buffett pillars
+        moat_sc, roe_pct, op_m_pct, net_m_pct = score_moat_profitability(info)
+        bs_sc, de_val, cr_val = score_balance_sheet(info, is_fin)
+        cf_sc, fcf_yield_pct, eg_pct, rg_pct = score_cashflow_growth(info, is_fin)
+        mos_sc, fwd_pe, pb_val, peg_val, dd_pct = score_margin_of_safety(info, ltp)
+        macro_sc, macro_notes, macro_warnings = macro_sector_score(sector, industry, item["ticker"], macro)
 
         final_score = (
-            item["tech_score"] * FINAL_WEIGHTS["tech_score"]
-            + val_score * FINAL_WEIGHTS["valuation"]
-            + div_score * FINAL_WEIGHTS["dividend"]
-            + macro_score * FINAL_WEIGHTS["macro_fit"]
+            FINAL_WEIGHTS["moat_profitability"] * moat_sc
+            + FINAL_WEIGHTS["balance_sheet"] * bs_sc
+            + FINAL_WEIGHTS["cashflow_growth"] * cf_sc
+            + FINAL_WEIGHTS["margin_of_safety"] * mos_sc
+            + FINAL_WEIGHTS["dividend"] * div_sc
+            + FINAL_WEIGHTS["accumulation_trend"] * item["tech_score"]
+            + FINAL_WEIGHTS["macro_fit"] * macro_sc
         )
 
-        # Build concise analyst thesis & risk list
-        bull_points: List[str] = []
-        if item["chg"] >= 0.8:
-            bull_points.append(f"Closed +{item['chg']:.2f}% with {item['close_strength']*100:.0f}% intraday range strength (buyers held into close).")
-        if item["vol_ratio"] >= 1.3:
-            bull_points.append(f"Volume surged {item['vol_ratio']:.2f}x above its 20-day average (₹{item['avg_turnover_cr']:.1f} Cr/day avg turnover).")
-        if item["ltp"] > item["sma20"] >= item["sma50"]:
-            bull_points.append(f"Trading above both SMA20 (₹{item['sma20']:,.1f}) and SMA50 (₹{item['sma50']:,.1f}), confirming uptrend.")
-        if pe_val and pe_val <= 22:
-            bull_points.append(f"Reasonable valuation at {pe_val:.1f}x trailing P/E" + (f" with {div_pct:.2f}% dividend yield." if div_pct >= 1 else "."))
-        elif div_pct >= 2.0:
-            bull_points.append(f"Strong {div_pct:.2f}% dividend yield cushions downside.")
-        bull_points.extend(macro_notes[:1])
-        if news:
-            bull_points.append(f"Active news flow: {news[0]['title']}")
-
-        risks: List[str] = []
-        if pe_val and pe_val >= 40:
-            risks.append(f"Elevated {pe_val:.1f}x P/E leaves little margin for earnings disappointment.")
-        if item["rsi"] >= 68:
-            risks.append(f"RSI at {item['rsi']:.1f} is nearing short-term overbought territory; watch for morning pullback.")
-        if item["avg_turnover_cr"] < 15:
-            risks.append(f"Moderate liquidity (₹{item['avg_turnover_cr']:.1f} Cr/day avg); use limit orders, not market orders.")
-        if isinstance(debt_to_eq, (int, float)) and debt_to_eq > 120:
-            risks.append(f"Higher leverage (Debt/Equity ~{debt_to_eq:.0f}%), sensitive to elevated interest rates.")
-        if not risks:
-            risks.append("Overnight global cues or opening gap-ups can alter intraday risk-reward quickly.")
-
-        # Category tags matching clean frontend filters
+        # Categories
         cats: List[str] = []
-        if item["chg"] >= 0.7 or item["vol_ratio"] >= 1.3 or item["ret_5d"] >= 2.5:
-            cats.append("Momentum")
-        if (pe_val is not None and pe_val <= 22) or div_pct >= 2.0:
+        if (roe_pct is not None and roe_pct >= 16) or (pe_val is not None and pe_val <= 24) or (fwd_pe is not None and fwd_pe <= 22) or div_pct >= 2.0:
             cats.append("Value")
-        if any(k.lower() in sector.lower() for k in ("tech", "software", "health", "pharma")):
+        if chg >= 0.7 or (vol_ratio >= 1.3 and chg > 0) or ret_5d >= 2.5:
+            cats.append("Momentum")
+        if any(k in f"{sector} {industry}".lower() for k in ("tech", "software", "health", "pharma")):
             cats.append("Exporter")
         if not cats:
-            cats.append("Momentum")
+            cats.append("Value")
 
-        tag = (
-            "Breakout Setup" if item["vol_ratio"] >= 1.6 and item["chg"] >= 1.0
-            else "Strong Buy Setup" if final_score >= 76
-            else "Value Pick" if "Value" in cats and (pe_val or 99) <= 18
-            else "Momentum Pick"
-        )
+        # Tag (priority order)
+        if moat_sc >= 72 and mos_sc >= 65:
+            tag = "Buffett Value"
+        elif moat_sc >= 72 and cf_sc >= 68:
+            tag = "Quality Compounder"
+        elif vol_ratio >= 1.5 and chg >= 1.0:
+            tag = "Accumulation Setup"
+        elif final_score >= 70:
+            tag = "Strong Conviction"
+        elif "Value" in cats and (pe_val or 99) <= 22:
+            tag = "Value Pick"
+        else:
+            tag = "Momentum Pick"
 
-        # Short summary headline shown on collapsed card
-        summary_reason = bull_points[0] if bull_points else f"Ranked top in 5,000+ screen with score {final_score:.0f}/100."
+        # Analyst thesis (Buffett-first reasoning)
+        bull_points: List[str] = []
+        if roe_pct is not None and roe_pct >= 15:
+            margin_note = f" with {op_m_pct:.1f}% operating margin" if op_m_pct is not None else ""
+            bull_points.append(f"Strong economic moat: {roe_pct:.1f}% ROE{margin_note}.")
+        if not is_fin and de_val is not None and de_val <= 50:
+            fcf_note = f" and {fcf_yield_pct:.1f}% FCF yield" if (fcf_yield_pct is not None and fcf_yield_pct > 0) else ""
+            bull_points.append(f"Fortress balance sheet: Debt/Equity {de_val:.0f}%{fcf_note}.")
+        elif fcf_yield_pct is not None and fcf_yield_pct >= 2.5:
+            bull_points.append(f"Healthy cash generation ({fcf_yield_pct:.1f}% free cash flow yield).")
 
-        enriched.append({
+        pe_disp = fwd_pe if (fwd_pe is not None and 0 < fwd_pe < 200) else pe_val
+        if pe_disp is not None and pe_disp <= 26:
+            lbl = "forward P/E" if (fwd_pe is not None and pe_disp == fwd_pe) else "trailing P/E"
+            dd_txt = f", {abs(dd_pct):.1f}% below 52W high" if (dd_pct is not None and dd_pct <= -4) else ""
+            bull_points.append(f"Margin of safety at {pe_disp:.1f}x {lbl}{dd_txt}.")
+        elif div_pct >= 2.0:
+            bull_points.append(f"Strong {div_pct:.2f}% dividend yield cushions downside.")
+
+        if eg_pct is not None and eg_pct >= 12:
+            bull_points.append(f"Earnings compounding at +{eg_pct:.1f}% YoY.")
+        if chg >= 0.8 and close_strength >= 0.6:
+            vol_txt = f" on {vol_ratio:.2f}x avg volume" if vol_ratio >= 1.25 else ""
+            bull_points.append(f"Accumulation confirmation: +{chg:.2f}% close ({close_strength*100:.0f}% intraday strength){vol_txt}.")
+        elif ltp > sma20 >= sma50:
+            bull_points.append(f"Trading above both SMA20 (₹{sma20:,.1f}) and SMA50 (₹{sma50:,.1f}), confirming uptrend.")
+
+        bull_points.extend(macro_notes[:1])
+        news = parse_news(tk) if tk is not None else []
+        if news:
+            bull_points.append(f"Latest news: {news[0]['title']}")
+
+        # Risks
+        risks: List[str] = list(macro_warnings)
+        if pe_val is not None and pe_val >= 42:
+            risks.append(f"Elevated {pe_val:.1f}x trailing P/E leaves less margin of safety on earnings misses.")
+        if chg < 0 and vol_ratio >= 1.4:
+            risks.append(f"Selling pressure seen today ({chg:.2f}% on {vol_ratio:.2f}x volume); wait for stabilization.")
+        if rsi >= 68:
+            risks.append(f"RSI at {rsi:.1f} is approaching overbought territory; consider staggered entries.")
+        if avg_turnover_cr < 15:
+            risks.append(f"Moderate liquidity (₹{avg_turnover_cr:.1f} Cr/day avg); use limit orders.")
+        if not is_fin and de_val is not None and de_val > 120:
+            risks.append(f"Higher leverage (Debt/Equity ~{de_val:.0f}%), sensitive to interest rates.")
+        if not risks:
+            risks.append("Broad market or overnight global cues can sway short-term prices regardless of business quality.")
+
+        resistance = high_52 if (high_52 and high_52 > ltp) else item["resistance_60"]
+        reason = bull_points[0] if bull_points else f"Scored {final_score:.0f}/100 on Buffett quality & margin-of-safety screen."
+
+        picks.append({
+            "rank": 0,
             "ticker": item["ticker"],
             "exchange": item["exchange"],
-            "name": long_name,
+            "name": name,
             "sector": sector,
             "tag": tag,
             "cat": cats,
-            "score": int(round(final_score)),
-            "ltp": item["ltp"],
-            "chg": item["chg"],
-            "ret_5d": item["ret_5d"],
-            "vol_ratio": item["vol_ratio"],
-            "turnover_cr": item["avg_turnover_cr"],
-            "rsi": item["rsi"],
-            "pe": round(pe_val, 1) if pe_val else 0.0,
-            "eps": eps_val,
+            "score": int(round(clamp(final_score))),
+            "ltp": round(ltp, 2),
+            "chg": round(chg, 2),
+            "ret_5d": round(ret_5d, 2),
+            "vol_ratio": round(vol_ratio, 2),
+            "turnover_cr": round(avg_turnover_cr, 1),
+            "rsi": round(rsi, 1),
+            "pe": round(pe_val, 1) if pe_val is not None else 0.0,
+            "eps": round(eps_val, 2) if eps_val is not None else None,
             "div": round(div_pct, 2),
             "mcap_cr": mcap_cr,
-            "support": item["support"],
-            "resistance": round(float(high_52), 2) if isinstance(high_52, (int, float)) and high_52 > item["ltp"] else item["resistance"],
-            "high_52": round(float(high_52), 2) if isinstance(high_52, (int, float)) else None,
-            "low_52": round(float(low_52), 2) if isinstance(low_52, (int, float)) else None,
-            "reason": summary_reason,
+            "support": round(item["support"], 2),
+            "resistance": round(resistance, 2),
+            "high_52": round(high_52, 2) if high_52 is not None else None,
+            "low_52": round(low_52, 2) if low_52 is not None else None,
+            "reason": reason,
             "thesis": bull_points[:4],
             "risks": risks[:3],
             "news": news,
         })
 
-    enriched.sort(key=lambda x: x["score"], reverse=True)
-    for idx, row in enumerate(enriched[: CONFIG["output_picks"]], start=1):
-        row["rank"] = idx
-    return enriched[: CONFIG["output_picks"]]
-
-
-def next_trading_day_label(now_ist: datetime) -> str:
-    d = now_ist.date() + timedelta(days=1)
-    while d.weekday() >= 5:  # Skip Sat/Sun
-        d += timedelta(days=1)
-    return d.strftime("%a, %d %b %Y")
+    picks.sort(key=lambda x: x["score"], reverse=True)
+    top_picks = picks[: CONFIG["output_picks"]]
+    for idx, p in enumerate(top_picks, start=1):
+        p["rank"] = idx
+    return top_picks
 
 
 def main() -> None:
-    started = time.time()
+    t0 = time.time()
     now_ist = datetime.now(IST)
-    print(f"=== IndiaPulse Full-Market Scan started at {now_ist.strftime('%Y-%m-%d %H:%M:%S IST')} ===")
 
     nse_list = fetch_nse_symbols()
-    nse_names = {
-        " ".join(
-            s["name"].lower().replace("limited", "").replace("ltd.", "").replace("ltd", "").split()
-        )
-        for s in nse_list
-    }
-    bse_only = fetch_bse_exclusive_symbols(nse_names)
+    nse_names_norm = {norm_company_name(x["name"]) for x in nse_list}
+    bse_only = fetch_bse_exclusive_symbols(nse_names_norm)
     full_universe = nse_list + bse_only
-    print(f"[Universe] Total combined NSE + BSE unique tickers: {len(full_universe)}")
 
     macro = fetch_macro_snapshot()
-    finalists, liquid_count = run_stage1_scan(full_universe)
+    finalists, liquid_passed = run_stage1_scan(full_universe)
     picks = enrich_and_rank_finalists(finalists, macro)
+    runtime_sec = round(time.time() - t0, 1)
 
     payload = {
         "updated_at": now_ist.strftime("%d %b %Y, %H:%M IST"),
@@ -638,10 +916,10 @@ def main() -> None:
             "nse_count": len(nse_list),
             "bse_exclusive_count": len(bse_only),
             "total_scanned": len(full_universe),
-            "liquid_passed": liquid_count,
+            "liquid_passed": liquid_passed,
             "deep_analyzed": len(finalists),
             "final_picks": len(picks),
-            "runtime_sec": round(time.time() - started, 1),
+            "runtime_sec": runtime_sec,
         },
         "macro": macro,
         "picks": picks,
@@ -650,7 +928,10 @@ def main() -> None:
     with open(CONFIG["output_path"], "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
-    print(f"=== Done in {payload['stats']['runtime_sec']}s -> wrote {len(picks)} top picks to {CONFIG['output_path']} ===")
+    print(
+        f"[Done] Wrote {len(picks)} Buffett-screened picks to {CONFIG['output_path']} "
+        f"(scanned={len(full_universe)}, liquid={liquid_passed}, finalists={len(finalists)}, {runtime_sec}s)"
+    )
 
 
 if __name__ == "__main__":
