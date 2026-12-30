@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndiaPulse Quant — Prediction vs. Actual Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+    .pill-active {
+      background: #10b981;
+      color: #022c22;
+      border-color: #10b981;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/90 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">IndiaPulse Quant</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Prediction vs. Actual Performance Tracker · NSE Close Verified</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 shrink-0" aria-label="Main sections">
+        <button id="tab-tracker" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-white shadow">
+          Tracker
+        </button>
+        <button id="tab-diagnostics" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+          Diagnostics
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Market Benchmark Strip -->
+    <section class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl glass-card text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400 font-medium">NIFTY 50 (Dec 30):</span>
+          <span class="font-bold text-white tabular-nums">25,078.65</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-400 font-semibold text-xs tabular-nums">1D -0.78%</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-rose-500/10 text-rose-300 font-medium text-xs tabular-nums hidden md:inline">2D -1.23%</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400 font-medium">BANK NIFTY:</span>
+          <span class="font-bold text-white tabular-nums">62,653.45</span>
+          <span class="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-400 font-semibold text-xs tabular-nums">1D -0.31%</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 font-medium text-xs transition-colors">
+          Export CSV
+        </button>
+        <button id="btn-open-modal" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors">
+          + Add Entry
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: TRACKER -->
+    <div id="view-tracker" class="space-y-6">
+
+      <!-- Batch Selector Pills -->
+      <section class="flex flex-wrap items-center justify-between gap-3">
+        <div id="batch-pills" class="flex flex-wrap gap-2"></div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Filter ticker or note..."
+            class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors"
+          />
+          <button id="btn-reset" type="button" class="px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 shrink-0 transition-colors">
+            Reset
+          </button>
+        </div>
+      </section>
+
+      <!-- KPI Cards -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpi-grid">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <p class="text-xs font-medium text-slate-400">Tracked Entries</p>
+          <p id="kpi-count" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white tabular-nums">0</p>
+          <p id="kpi-sub-count" class="mt-1 text-[11px] text-slate-500">Across selected batch</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <p class="text-xs font-medium text-slate-400">Avg Stock Return</p>
+          <p id="kpi-avg-ret" class="mt-2 text-2xl sm:text-3xl font-extrabold tabular-nums">0.00%</p>
+          <p id="kpi-nifty-ref" class="mt-1 text-[11px] text-slate-400 tabular-nums">vs NIFTY —</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <p class="text-xs font-medium text-slate-400">Avg Alpha vs NIFTY</p>
+          <p id="kpi-avg-alpha" class="mt-2 text-2xl sm:text-3xl font-extrabold tabular-nums">0.00%</p>
+          <p class="mt-1 text-[11px] text-slate-500">Excess return over index</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <p class="text-xs font-medium text-slate-400">Beat NIFTY Rate</p>
+          <p id="kpi-beat-rate" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white tabular-nums">0%</p>
+          <p id="kpi-green-rate" class="mt-1 text-[11px] text-slate-400 tabular-nums">Green close: —</p>
+        </div>
+      </section>
+
+      <!-- Batch Scorecard Strip -->
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Batch Scorecards</h2>
+          <span class="text-xs text-slate-500">Click any card to filter</span>
+        </div>
+        <div id="batch-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </section>
+
+      <!-- Chart + Insights Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Return vs. Nifty 50 Benchmark (%)</h2>
+              <p class="text-xs text-slate-400">Each bar shows actual close-to-close return alongside the matching Nifty 50 move.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span> Beat NIFTY</span>
+              <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400 inline-block"></span> Lagged</span>
+              <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400 inline-block"></span> NIFTY 50</span>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="perf-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-6 flex flex-col justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-white mb-3">Key Takeaway</h2>
+            <div id="insight-box" class="space-y-3 text-sm text-slate-300 leading-relaxed"></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-400">
+            <strong class="text-slate-200">Note:</strong> Market prices verified from NSE Dec 28–30, 2026 close snapshots. For educational research only — not SEBI-registered investment advice.
+          </div>
+        </div>
+      </section>
+
+      <!-- Sortable Performance Table -->
+      <section class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-4 sm:px-6 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Prediction vs. Actual Ledger</h2>
+            <p class="text-xs text-slate-400">Click column headers to sort by entry price, actual close, return, or alpha.</p>
+          </div>
+          <span id="table-count-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 tabular-nums">0 rows</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-900/60">
+                <th class="py-3 px-4 sm:px-6 cursor-pointer hover:text-white select-none" data-sort="symbol">Stock <span class="sort-ind"></span></th>
+                <th class="py-3 px-4 hidden md:table-cell">Batch</th>
+                <th class="py-3 px-4 text-right cursor-pointer hover:text-white select-none" data-sort="entry">Entry (₹) <span class="sort-ind"></span></th>
+                <th class="py-3 px-4 text-right cursor-pointer hover:text-white select-none" data-sort="actual">Actual Close (₹) <span class="sort-ind"></span></th>
+                <th class="py-3 px-4 text-right cursor-pointer hover:text-white select-none" data-sort="returnPct">Return <span class="sort-ind"></span></th>
+                <th class="py-3 px-4 text-right cursor-pointer hover:text-white select-none" data-sort="alphaPct">Alpha vs NIFTY <span class="sort-ind"></span></th>
+                <th class="py-3 px-4 sm:px-6 hidden lg:table-cell">Outcome / Note</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+        <div id="empty-state" class="hidden py-12 px-4 text-center text-slate-400 text-sm">
+          No entries match your filter. Try clicking <strong>Reset</strong> or selecting another batch.
+        </div>
+      </section>
+
+    </div>
+
+    <!-- VIEW 2: DIAGNOSTICS -->
+    <div id="view-diagnostics" class="hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5 space-y-2 border-l-4 border-l-rose-500">
+          <p class="text-xs font-semibold uppercase tracking-wider text-rose-400">Failure Mode #1</p>
+          <h3 class="text-lg font-bold text-white">Chasing 1-Day Spikes</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Every Run #6 pick had already surged <strong class="text-white">+3.9% to +12.5%</strong> on Dec 29 on heavy volume near 52-week highs. On a weak Dec 30 tape, profit-booking dragged <strong class="text-white">SYNCOMF (-5.90%)</strong> immediately at the open.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-2 border-l-4 border-l-amber-500">
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-400">Failure Mode #2</p>
+          <h3 class="text-lg font-bold text-white">High P/E Slipped Through</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Even with Buffett weights added, <strong class="text-white">RENTOMOJO (99.5x P/E)</strong> and <strong class="text-white">OMNI (71.3x P/E)</strong> ranked top 5. The two cheaper picks—<strong class="text-white">NRAIL (13.7x)</strong> and <strong class="text-white">VADILALIND (24.4x)</strong>—both beat Nifty 50.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-2 border-l-4 border-l-emerald-500">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">What Actually Worked</p>
+          <h3 class="text-lg font-bold text-white">Quality Large-Caps Held Up</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Your Dec 28 Nifty 50 Core 4 beat the index on both Day 1 (<strong class="text-emerald-400">+0.35% alpha</strong>) and Day 2 (<strong class="text-emerald-400">+0.73% alpha</strong>), led by <strong class="text-white">SUNPHARMA (+2.66%)</strong> hitting a fresh 52-week high.
+          </p>
+        </div>
+      </div>
+
+      <section class="glass-card rounded-2xl p-6 space-y-4">
+        <h2 class="text-base font-bold text-white">Recommended Rule Upgrades for <code class="text-emerald-400 bg-slate-900 px-1.5 py-0.5 rounded">update_data.py</code></h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+            <p class="font-semibold text-white">1. Anti-Chase Filter</p>
+            <p class="text-slate-400">Penalize or exclude stocks already up more than <strong class="text-slate-200">+5%</strong> in a single session or within 2% of their 52W high after a spike.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+            <p class="font-semibold text-white">2. Hard P/E Ceiling</p>
+            <p class="text-slate-400">Apply a steep margin-of-safety penalty above <strong class="text-slate-200">40–45x P/E</strong> so richly valued names don't crowd out value compounders.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+            <p class="font-semibold text-white">3. Separate Buckets</p>
+            <p class="text-slate-400">Display <strong class="text-slate-200">Core Large-Cap (Nifty 100/200)</strong> separately from volatile <strong class="text-slate-200">Mid/Small-Cap Momentum</strong> picks.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass-card rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Dec 29 Bug Check: Run #4 Flagged Picks</h2>
+            <p class="text-xs text-slate-400">Checking how the two stocks removed by the Buffett + signed-volume fix moved on Dec 30.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-4">
+            <div>
+              <p class="font-bold text-white">TATACONSUM</p>
+              <p class="text-xs text-slate-400">₹1,095.80 → ₹1,057.20 · Falling-knife fix validated</p>
+            </div>
+            <div class="text-right tabular-nums">
+              <p class="font-bold text-rose-400">-3.52%</p>
+              <p class="text-xs text-rose-300/80">α -2.75%</p>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-4">
+            <div>
+              <p class="font-bold text-white">BPCL</p>
+              <p class="text-xs text-slate-400">₹293.30 → ₹296.00 · Brent dropped to ~$85.2/bbl</p>
+            </div>
+            <div class="text-right tabular-nums">
+              <p class="font-bold text-emerald-400">+0.92%</p>
+              <p class="text-xs text-emerald-300/80">α +1.70%</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Add Entry Modal -->
+  <div id="entry-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md glass-card rounded-2xl p-6 space-y-4 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Log Prediction vs. Actual</h3>
+        <button id="btn-close-modal" type="button" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+      </div>
+      <form id="entry-form" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="f-symbol" class="block text-xs text-slate-400 mb-1">Ticker (NSE)</label>
+            <input id="f-symbol" type="text" required placeholder="e.g. RELIANCE" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white uppercase focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="f-batch" class="block text-xs text-slate-400 mb-1">Batch Label</label>
+            <input id="f-batch" type="text" required placeholder="e.g. Dec 31 Top 5" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="f-entry" class="block text-xs text-slate-400 mb-1">Entry (₹)</label>
+            <input id="f-entry" type="number" step="0.01" min="0.01" required placeholder="100.00" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white tabular-nums focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="f-actual" class="block text-xs text-slate-400 mb-1">Actual (₹)</label>
+            <input id="f-actual" type="number" step="0.01" min="0.01" required placeholder="102.50" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white tabular-nums focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label for="f-nifty" class="block text-xs text-slate-400 mb-1">NIFTY %</label>
+            <input id="f-nifty" type="number" step="0.01" required placeholder="0.25" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white tabular-nums focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label for="f-note" class="block text-xs text-slate-400 mb-1">Note (optional)</label>
+          <input id="f-note" type="text" placeholder="e.g. Strong closing volume" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <p id="form-error" class="text-xs text-rose-400 hidden"></p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'indiapulse_custom_entries_v1';
+
+    const BASE_BATCHES = [
+      { id: 'all', label: 'All Batches', niftyPct: null, period: 'Dec 28–30, 2026' },
+      { id: 'run6_dec29', label: 'Dec 29 · Run #6 Top 5', niftyPct: -0.78, period: 'Dec 29 → Dec 30 (1D)' },
+      { id: 'dec28_core_1d', label: 'Dec 28 · Core 4 (1D)', niftyPct: -0.46, period: 'Dec 28 → Dec 29 (1D)' },
+      { id: 'dec28_core_2d', label: 'Dec 28 · Core 4 (2D)', niftyPct: -1.23, period: 'Dec 28 → Dec 30 (2D)' },
+      { id: 'dec28_all_2d', label: 'Dec 28 · All 6 (2D)', niftyPct: -1.23, period: 'Dec 28 → Dec 30 (2D)' },
+      { id: 'run4_bugs', label: 'Run #4 Bug Check', niftyPct: -0.78, period: 'Dec 29 → Dec 30 (1D)' }
+    ];
+
+    const BASE_ENTRIES = [
+      // Batch: Dec 29 Run #6 Top 5 -> Dec 30 close (NIFTY -0.78%)
+      { id: 'r6_syncomf', batchId: 'run6_dec29', batchLabel: 'Dec 29 · Run #6 Top 5', symbol: 'SYNCOMF', name: 'Syncom Formulations', entry: 32.21, actual: 30.31, niftyPct: -0.78, pe: '29.2x', note: 'Chased +12.5% spike near 52W high' },
+      { id: 'r6_nrail', batchId: 'run6_dec29', batchLabel: 'Dec 29 · Run #6 Top 5', symbol: 'NRAIL', name: 'N R Agarwal Industries', entry: 764.50, actual: 759.00, niftyPct: -0.78, pe: '13.7x', note: 'Hit +2.73% intraday (₹785.35) before fading' },
+      { id: 'r6_omni', batchId: 'run6_dec29', batchLabel: 'Dec 29 · Run #6 Top 5', symbol: 'OMNI', name: 'Omnitech Engineering', entry: 698.25, actual: 689.95, niftyPct: -0.78, pe: '71.3x', note: 'High P/E (71.3x); never went green' },
+      { id: 'r6_rentomojo', batchId: 'run6_dec29', batchLabel: 'Dec 29 · Run #6 Top 5', symbol: 'RENTOMOJO', name: 'Rentomojo Ltd', entry: 678.15, actual: 658.70, niftyPct: -0.78, pe: '99.5x', note: 'Steep P/E (99.5x) near 52W high' },
+      { id: 'r6_vadilal', batchId: 'run6_dec29', batchLabel: 'Dec 29 · Run #6 Top 5', symbol: 'VADILALIND', name: 'Vadilal Industries', entry: 8182.50, actual: 8165.00, niftyPct: -0.78, pe: '24.4x', note: 'Held up best; thin volume (18.6k shares)' },
+
+      // Batch: Dec 28 Core 4 -> Dec 29 close (NIFTY -0.46%)
+      { id: 'd28_1d_sun', batchId: 'dec28_core_1d', batchLabel: 'Dec 28 · Core 4 (1D)', symbol: 'SUNPHARMA', name: 'Sun Pharma', entry: 2149.00, actual: 2167.50, niftyPct: -0.46, pe: '48.2x', note: 'Defended gains on red expiry day' },
+      { id: 'd28_1d_icici', batchId: 'dec28_core_1d', batchLabel: 'Dec 28 · Core 4 (1D)', symbol: 'ICICIBANK', name: 'ICICI Bank', entry: 1646.00, actual: 1642.10, niftyPct: -0.46, pe: '19.8x', note: 'Outperformed Bank Nifty (-0.78%)' },
+      { id: 'd28_1d_infy', batchId: 'dec28_core_1d', batchLabel: 'Dec 28 · Core 4 (1D)', symbol: 'INFY', name: 'Infosys', entry: 1093.30, actual: 1088.50, niftyPct: -0.46, pe: '14.4x', note: 'Slight USD hedge buffer' },
+      { id: 'd28_1d_ntpc', batchId: 'dec28_core_1d', batchLabel: 'Dec 28 · Core 4 (1D)', symbol: 'NTPC', name: 'NTPC Ltd', entry: 319.00, actual: 317.00, niftyPct: -0.46, pe: '10.2x', note: 'Modest pullback with PSU pack' },
+
+      // Batch: Dec 28 Core 4 -> Dec 30 close (NIFTY -1.23%)
+      { id: 'd28_2d_sun', batchId: 'dec28_core_2d', batchLabel: 'Dec 28 · Core 4 (2D)', symbol: 'SUNPHARMA', name: 'Sun Pharma', entry: 2149.00, actual: 2206.20, niftyPct: -1.23, pe: '48.2x', note: 'Fresh 52W high (₹2,206.20)' },
+      { id: 'd28_2d_infy', batchId: 'dec28_core_2d', batchLabel: 'Dec 28 · Core 4 (2D)', symbol: 'INFY', name: 'Infosys', entry: 1093.30, actual: 1088.00, niftyPct: -1.23, pe: '14.4x', note: 'Defensive USD hedge held firm' },
+      { id: 'd28_2d_icici', batchId: 'dec28_core_2d', batchLabel: 'Dec 28 · Core 4 (2D)', symbol: 'ICICIBANK', name: 'ICICI Bank', entry: 1646.00, actual: 1612.00, niftyPct: -1.23, pe: '19.8x', note: 'Late-session financials drag' },
+      { id: 'd28_2d_ntpc', batchId: 'dec28_core_2d', batchLabel: 'Dec 28 · Core 4 (2D)', symbol: 'NTPC', name: 'NTPC Ltd', entry: 319.00, actual: 312.30, niftyPct: -1.23, pe: '10.2x', note: 'Slipped with broader PSU dip' },
+
+      // Extra Watchlist for Dec 28 All 6 (2D)
+      { id: 'd28_2d_mm', batchId: 'dec28_all_2d', batchLabel: 'Dec 28 · All 6 (2D)', symbol: 'M&M', name: 'Mahindra & Mahindra', entry: 3452.00, actual: 3402.90, niftyPct: -1.23, pe: '19.7x', note: 'Watchlist pick; mild auto softness' },
+      { id: 'd28_2d_tcs', batchId: 'dec28_all_2d', batchLabel: 'Dec 28 · All 6 (2D)', symbol: 'TCS', name: 'TCS Ltd', entry: 2492.40, actual: 2432.40, niftyPct: -1.23, pe: '17.1x', note: 'Watchlist pick; lagged INFY' },
+
+      // Run #4 Flagged Bug Check
+      { id: 'r4_tataconsum', batchId: 'run4_bugs', batchLabel: 'Run #4 Bug Check', symbol: 'TATACONSUM', name: 'Tata Consumer', entry: 1095.80, actual: 1057.20, niftyPct: -0.78, pe: '61.6x', note: 'Confirmed falling-knife filter fix' },
+      { id: 'r4_bpcl', batchId: 'run4_bugs', batchLabel: 'Run #4 Bug Check', symbol: 'BPCL', name: 'BPCL', entry: 293.30, actual: 296.00, niftyPct: -0.78, pe: '8.0x', note: 'Rebounded as Brent fell to ~$85.2/bbl' }
+    ];
+
+    function enrich(item) {
+      const returnPct = item.entry > 0 ? ((item.actual / item.entry) - 1) * 100 : 0;
+      const alphaPct = returnPct - item.niftyPct;
+      return { ...item, returnPct, alphaPct };
+    }
+
+    function loadCustomEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomEntries(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    const state = {
+      activeTab: 'tracker',
+      selectedBatch: 'run6_dec29',
+      sortKey: 'alphaPct',
+      sortDir: 'desc',
+      searchQuery: '',
+      customEntries: loadCustomEntries(),
+      chart: null
+    };
+
+    function getAllEntries() {
+      return [...BASE_ENTRIES, ...state.customEntries].map(enrich);
+    }
+
+    function getBatchEntries(batchId) {
+      const all = getAllEntries();
+      if (batchId === 'all') return all;
+      if (batchId === 'dec28_all_2d') {
+        return all.filter(e => e.batchId === 'dec28_core_2d' || e.batchId === 'dec28_all_2d');
+      }
+      return all.filter(e => e.batchId === batchId);
+    }
+
+    function getFilteredEntries() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let rows = getBatchEntries(state.selectedBatch);
+      if (q) {
+        rows = rows.filter(r =>
+          r.symbol.toLowerCase().includes(q) ||
+          (r.name || '').toLowerCase().includes(q) ||
+          (r.note || '').toLowerCase().includes(q) ||
+          (r.batchLabel || '').toLowerCase().includes(q)
+        );
+      }
+      rows.sort((a, b) => {
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+        if (state.sortKey === 'symbol') return a.symbol.localeCompare(b.symbol) * dir;
+        return (a[state.sortKey] - b[state.sortKey]) * dir;
+      });
+      return rows;
+    }
+
+    function fmtPct(v) {
+      return `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+    }
+
+    function fmtINR(v) {
+      return Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function renderPills() {
+      const container = document.getElementById('batch-pills');
+      const hasCustom = state.customEntries.length > 0;
+      const pills = [...BASE_BATCHES];
+      if (hasCustom) {
+        pills.push({ id: 'custom', label: `Custom (${state.customEntries.length})`, niftyPct: null, period: 'User logged' });
+      }
+      container.innerHTML = pills.map(p => {
+        const active = state.selectedBatch === p.id;
+        return `<button type="button" data-batch="${p.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${active ? 'pill-active' : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white hover:border-slate-500'}">${p.label}</button>`;
+      }).join('');
+      container.querySelectorAll('button[data-batch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedBatch = btn.dataset.batch;
+          renderAll();
+        });
+      });
+    }
+
+    function renderBatchScorecards() {
+      const cards = [
+        { id: 'run6_dec29', title: 'Dec 29 · Run #6 Top 5', sub: '1D (Dec 29 → Dec 30)' },
+        { id: 'dec28_core_1d', title: 'Dec 28 · Core 4 (1D)', sub: '1D (Dec 28 → Dec 29)' },
+        { id: 'dec28_core_2d', title: 'Dec 28 · Core 4 (2D)', sub: '2D (Dec 28 → Dec 30)' },
+        { id: 'dec28_all_2d', title: 'Dec 28 · All 6 (2D)', sub: '2D (Dec 28 → Dec 30)' }
+      ];
+      const container = document.getElementById('batch-cards');
+      container.innerHTML = cards.map(c => {
+        const rows = getBatchEntries(c.id);
+        const avgRet = rows.length ? rows.reduce((s, r) => s + r.returnPct, 0) / rows.length : 0;
+        const avgAlpha = rows.length ? rows.reduce((s, r) => s + r.alphaPct, 0) / rows.length : 0;
+        const beat = rows.filter(r => r.alphaPct > 0).length;
+        const active = state.selectedBatch === c.id;
+        const alphaColor = avgAlpha >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const retColor = avgRet >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        return `
+          <button type="button" data-card-batch="${c.id}" class="text-left glass-card rounded-2xl p-4 transition-all hover:border-emerald-500/60 ${active ? 'ring-2 ring-emerald-500/70 border-emerald-500/70' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-sm font-bold text-white">${c.title}</p>
+                <p class="text-[11px] text-slate-400">${c.sub}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${avgAlpha >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${beat}/${rows.length} beat</span>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-end justify-between tabular-nums">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Avg Return</p>
+                <p class="text-base font-bold ${retColor}">${fmtPct(avgRet)}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Alpha</p>
+                <p class="text-base font-bold ${alphaColor}">${fmtPct(avgAlpha)}</p>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      container.querySelectorAll('button[data-card-batch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedBatch = btn.dataset.cardBatch;
+          renderAll();
+        });
+      });
+    }
+
+    function renderKPIs(rows) {
+      const count = rows.length;
+      const avgRet = count ? rows.reduce((s, r) => s + r.returnPct, 0) / count : 0;
+      const avgNifty = count ? rows.reduce((s, r) => s + r.niftyPct, 0) / count : 0;
+      const avgAlpha = count ? rows.reduce((s, r) => s + r.alphaPct, 0) / count : 0;
+      const beatCount = rows.filter(r => r.alphaPct > 0).length;
+      const greenCount = rows.filter(r => r.returnPct > 0).length;
+
+      document.getElementById('kpi-count').textContent = count;
+      document.getElementById('kpi-sub-count').textContent = state.selectedBatch === 'all' ? 'All tracked predictions' : 'Filtered batch entries';
+
+      const retEl = document.getElementById('kpi-avg-ret');
+      retEl.textContent = count ? fmtPct(avgRet) : '—';
+      retEl.className = `mt-2 text-2xl sm:text-3xl font-extrabold tabular-nums ${avgRet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('kpi-nifty-ref').textContent = count ? `vs NIFTY ${fmtPct(avgNifty)}` : 'vs NIFTY —';
+
+      const alphaEl = document.getElementById('kpi-avg-alpha');
+      alphaEl.textContent = count ? fmtPct(avgAlpha) : '—';
+      alphaEl.className = `mt-2 text-2xl sm:text-3xl font-extrabold tabular-nums ${avgAlpha >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('kpi-beat-rate').textContent = count ? `${Math.round((beatCount / count) * 100)}%` : '—';
+      document.getElementById('kpi-green-rate').textContent = count ? `Green close: ${greenCount}/${count} (${Math.round((greenCount / count) * 100)}%)` : 'Green close: —';
+    }
+
+    function renderInsight() {
+      const box = document.getElementById('insight-box');
+      const messages = {
+        run6_dec29: `
+          <p><strong class="text-rose-400">0 of 5 closed green</strong> on Dec 30, averaging <strong class="text-white">-2.18%</strong> vs Nifty 50's <strong class="text-white">-0.78%</strong> (<strong class="text-rose-400">-1.40% alpha</strong>).</p>
+          <p>Only <strong class="text-white">VADILALIND (-0.21%)</strong> and <strong class="text-white">NRAIL (-0.72%)</strong> beat Nifty—and both had reasonable P/E ratios (24.4x and 13.7x). <strong class="text-white">NRAIL</strong> also hit <strong class="text-emerald-400">+2.73% intraday</strong>.</p>
+          <p>The biggest drag came from chasing <strong class="text-white">SYNCOMF (+12.5% prior day)</strong> and high-P/E names (<strong class="text-white">RENTOMOJO 99.5x</strong>, <strong class="text-white">OMNI 71.3x</strong>).</p>
+        `,
+        dec28_core_1d: `
+          <p>The large-cap Core 4 averaged <strong class="text-white">-0.11%</strong> on Dec 29 vs Nifty's <strong class="text-white">-0.46%</strong> (<strong class="text-emerald-400">+0.35% alpha</strong>), with <strong class="text-white">3 of 4</strong> beating the benchmark.</p>
+          <p><strong class="text-white">SUNPHARMA (+0.86%)</strong> led the basket, cushioning minor dips in <strong class="text-white">ICICIBANK (-0.24%)</strong> and <strong class="text-white">INFY (-0.44%)</strong>.</p>
+        `,
+        dec28_core_2d: `
+          <p>Over two red sessions (Nifty <strong class="text-white">-1.23%</strong>), the Core 4 averaged <strong class="text-white">-0.50%</strong> — generating <strong class="text-emerald-400">+0.73% alpha</strong>.</p>
+          <p><strong class="text-white">SUNPHARMA (+2.66%)</strong> rallied to a fresh 52-week high (<strong class="text-white">₹2,206.20</strong>), while <strong class="text-white">INFY (-0.48%)</strong> acted as a steady defensive USD hedge.</p>
+        `,
+        dec28_all_2d: `
+          <p>Including watchlist additions (<strong class="text-white">M&M -1.42%</strong> and <strong class="text-white">TCS -2.41%</strong>), the 6-stock basket averaged <strong class="text-white">-0.97%</strong> vs Nifty's <strong class="text-white">-1.23%</strong> (<strong class="text-emerald-400">+0.26% alpha</strong>).</p>
+          <p>Keeping the shortlist tight at the top 4 preserved stronger risk-adjusted alpha.</p>
+        `,
+        run4_bugs: `
+          <p>Removing <strong class="text-white">TATACONSUM</strong> was validated — it fell another <strong class="text-rose-400">-3.52%</strong> on Dec 30.</p>
+          <p><strong class="text-white">BPCL (+0.92%)</strong> bounced after Brent crude cooled sharply from ~$90.50 to ~$85.20/bbl.</p>
+        `,
+        all: `
+          <p>Across both sessions, <strong class="text-emerald-400">liquid large-cap picks outperformed</strong> small-cap momentum chases on red market days.</p>
+          <p>Use the batch pills above to isolate the <strong class="text-white">Dec 28 Core 4 (+0.73% 2D alpha)</strong> versus <strong class="text-white">Dec 29 Run #6 (-1.40% alpha)</strong>.</p>
+        `,
+        custom: `
+          <p>Showing your custom logged predictions saved locally in this browser.</p>
+          <p>Click <strong class="text-white">+ Add Entry</strong> anytime to record new sessions and track cumulative alpha.</p>
+        `
+      };
+      box.innerHTML = messages[state.selectedBatch] || messages.all;
+    }
+
+    function renderChart(rows) {
+      const ctx = document.getElementById('perf-chart');
+      if (state.chart) {
+        state.chart.destroy();
+      }
+      const labels = rows.map(r => r.symbol);
+      const stockData = rows.map(r => Number(r.returnPct.toFixed(2)));
+      const niftyData = rows.map(r => Number(r.niftyPct.toFixed(2)));
+      const barColors = rows.map(r => r.alphaPct >= 0 ? 'rgba(52, 211, 153, 0.85)' : 'rgba(251, 113, 133, 0.85)');
+
+      state.chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Stock Return %',
+              data: stockData,
+              backgroundColor: barColors,
+              borderRadius: 6,
+              maxBarThickness: 38
+            },
+            {
+              label: 'NIFTY 50 %',
+              data: niftyData,
+              backgroundColor: 'rgba(56, 189, 248, 0.45)',
+              borderColor: 'rgba(56, 189, 248, 0.9)',
+              borderWidth: 1,
+              borderRadius: 6,
+              maxBarThickness: 38
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#f8fafc',
+              bodyColor: '#cbd5e1',
+              padding: 10,
+              callbacks: {
+                afterBody: (items) => {
+                  const idx = items[0]?.dataIndex;
+                  if (idx === undefined || !rows[idx]) return '';
+                  const r = rows[idx];
+                  return [
+                    `Entry: ₹${fmtINR(r.entry)} → Close: ₹${fmtINR(r.actual)}`,
+                    `Alpha vs NIFTY: ${fmtPct(r.alphaPct)}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#cbd5e1', font: { size: 11, weight: '600' } },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 11 },
+                callback: v => `${v > 0 ? '+' : ''}${v}%`
+              },
+              grid: { color: 'rgba(51, 65, 85, 0.45)' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById('ledger-body');
+      const empty = document.getElementById('empty-state');
+      document.getElementById('table-count-badge').textContent = `${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`;
+
+      if (!rows.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = rows.map(r => {
+        const retBadge = r.returnPct >= 0
+          ? 'bg-emerald-500/15 text-emerald-400'
+          : 'bg-rose-500/15 text-rose-400';
+        const alphaBadge = r.alphaPct >= 0
+          ? 'text-emerald-400 font-semibold'
+          : 'text-rose-400 font-semibold';
+        return `
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="py-3.5 px-4 sm:px-6">
+              <div class="font-bold text-white">${r.symbol}</div>
+              <div class="text-[11px] text-slate-400">${r.name || 'Custom Entry'}${r.pe ? ` · P/E ${r.pe}` : ''}</div>
+            </td>
+            <td class="py-3.5 px-4 hidden md:table-cell text-xs text-slate-400">${r.batchLabel}</td>
+            <td class="py-3.5 px-4 text-right text-slate-200 tabular-nums">₹${fmtINR(r.entry)}</td>
+            <td class="py-3.5 px-4 text-right text-white font-semibold tabular-nums">₹${fmtINR(r.actual)}</td>
+            <td class="py-3.5 px-4 text-right tabular-nums">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold ${retBadge}">${fmtPct(r.returnPct)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right tabular-nums ${alphaBadge}">${fmtPct(r.alphaPct)}</td>
+            <td class="py-3.5 px-4 sm:px-6 hidden lg:table-cell text-xs text-slate-400">${r.note || '—'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        const ind = th.querySelector('.sort-ind');
+        if (th.dataset.sort === state.sortKey) {
+          ind.textContent = state.sortDir === 'asc' ? ' ↑' : ' ↓';
+        } else {
+          ind.textContent = '';
+        }
+      });
+    }
+
+    function renderAll() {
+      renderPills();
+      renderBatchScorecards();
+      const rows = getFilteredEntries();
+      renderKPIs(rows);
+      renderInsight();
+      renderChart(rows);
+      renderTable(rows);
+    }
+
+    // Tab switching
+    function setTab(tab) {
+      state.activeTab = tab;
+      const isTracker = tab === 'tracker';
+      document.getElementById('view-tracker').classList.toggle('hidden', !isTracker);
+      document.getElementById('view-diagnostics').classList.toggle('hidden', isTracker);
+
+      const tBtn = document.getElementById('tab-tracker');
+      const dBtn = document.getElementById('tab-diagnostics');
+      if (isTracker) {
+        tBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-white shadow';
+        dBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white';
+      } else {
+        dBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 text-white shadow';
+        tBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white';
+      }
+    }
+
+    document.getElementById('tab-tracker').addEventListener('click', () => setTab('tracker'));
+    document.getElementById('tab-diagnostics').addEventListener('click', () => setTab('diagnostics'));
+
+    // Search & Reset
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      const rows = getFilteredEntries();
+      renderKPIs(rows);
+      renderChart(rows);
+      renderTable(rows);
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.selectedBatch = 'run6_dec29';
+      state.searchQuery = '';
+      state.sortKey = 'alphaPct';
+      state.sortDir = 'desc';
+      document.getElementById('search-input').value = '';
+      renderAll();
+    });
+
+    // Sorting
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortKey = key;
+          state.sortDir = key === 'symbol' ? 'asc' : 'desc';
+        }
+        renderTable(getFilteredEntries());
+      });
+    });
+
+    // Export CSV
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = getFilteredEntries();
+      const header = ['Symbol', 'Batch', 'Entry INR', 'Actual Close INR', 'Return %', 'NIFTY 50 %', 'Alpha %', 'Note'];
+      const lines = rows.map(r => [
+        r.symbol,
+        `"${(r.batchLabel || '').replace(/"/g, '""')}"`,
+        r.entry.toFixed(2),
+        r.actual.toFixed(2),
+        r.returnPct.toFixed(2),
+        r.niftyPct.toFixed(2),
+        r.alphaPct.toFixed(2),
+        `"${(r.note || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const blob = new Blob([[header.join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `indiapulse_prediction_vs_actual_${state.selectedBatch}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded');
+    });
+
+    // Modal handlers
+    const modal = document.getElementById('entry-modal');
+    function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('form-error').classList.add('hidden');
+    }
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('entry-form').reset();
+    }
+    document.getElementById('btn-open-modal').addEventListener('click', openModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    document.getElementById('entry-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const symbol = document.getElementById('f-symbol').value.trim().toUpperCase();
+      const batchLabel = document.getElementById('f-batch').value.trim();
+      const entry = parseFloat(document.getElementById('f-entry').value);
+      const actual = parseFloat(document.getElementById('f-actual').value);
+      const niftyPct = parseFloat(document.getElementById('f-nifty').value);
+      const note = document.getElementById('f-note').value.trim();
+      const errEl = document.getElementById('form-error');
+
+      if (!symbol || !batchLabel || isNaN(entry) || isNaN(actual) || isNaN(niftyPct) || entry <= 0 || actual <= 0) {
+        errEl.textContent = 'Please enter valid ticker, batch label, and positive prices.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const newRow = {
+        id: 'custom_' + Date.now(),
+        batchId: 'custom',
+        batchLabel,
+        symbol,
+        name: 'Custom Log',
+        entry,
+        actual,
+        niftyPct,
+        pe: '',
+        note: note || 'Logged via tracker'
+      };
+      state.customEntries.push(newRow);
+      saveCustomEntries(state.customEntries);
+      state.selectedBatch = 'custom';
+      closeModal();
+      renderAll();
+      showToast(`Saved ${symbol} to Custom batch`);
+    });
+
+    // Init
+    window.addEventListener('load', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
