@@ -1,5 +1,5 @@
 {
-  "updated_at": "30 Dec 2026, 23:48 IST",
+  "updated_at": "30 Dec 2026, 23:52 IST",
   "next_session": "Thu, 31 Dec 2026",
   "mode": "Buffett Quality + Margin-of-Safety v3 (Anti-Chase + P/E Cap + Live Options Desk)",
   "stats": {
@@ -18,7 +18,7 @@
     "regime": "Risk-Off"
   },
   "options": {
-    "updated_at": "30 Dec 2026, 23:48 IST",
+    "updated_at": "30 Dec 2026, 23:52 IST",
     "india_vix": 13.39,
     "vix_change_pct": 2.19,
     "vix_regime": "Low IV (prefer debit spreads / ATR-buffered credit)",
