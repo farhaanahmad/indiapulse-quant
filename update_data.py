@@ -531,12 +531,21 @@ def fetch_macro_and_options() -> Tuple[Dict[str, Any], Dict[str, Any]]:
 
 
 # ---------------------------------------------------------------------------
-# Universe Fetcher (NSE EQUITY_L.csv + optional BSE exclusive)
+# Universe Fetcher (NSE EQUITY_L.csv + live bsedata / optional bse_equity.csv)
 # ---------------------------------------------------------------------------
+def _norm_company_name(name: str) -> str:
+    """Normalize company names for NSE/BSE cross-exchange deduplication."""
+    s = str(name or "").lower()
+    for suffix in (" limited", " ltd.", " ltd", " (india)", " india", " private", " pvt"):
+        s = s.replace(suffix, "")
+    return "".join(ch for ch in s if ch.isalnum())
+
+
 def fetch_universe() -> Tuple[List[Tuple[str, str]], int, int]:
     """Returns list of (yf_ticker, exchange), nse_count, bse_exclusive_count."""
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     nse_symbols: List[str] = []
+    nse_names_norm: set = set()
     bse_exclusive: List[str] = []
 
     try:
@@ -547,18 +556,23 @@ def fetch_universe() -> Tuple[List[Tuple[str, str]], int, int]:
             if "SERIES" in df_nse.columns:
                 df_nse = df_nse[df_nse["SERIES"].astype(str).str.strip() == "EQ"]
             nse_symbols = [str(s).strip() for s in df_nse["SYMBOL"].dropna().unique().tolist() if str(s).strip()]
+            if "NAME OF COMPANY" in df_nse.columns:
+                nse_names_norm = {
+                    _norm_company_name(nm) for nm in df_nse["NAME OF COMPANY"].dropna().tolist() if _norm_company_name(nm)
+                }
     except Exception as exc:
         print(f"[warn] NSE EQUITY_L fetch failed ({exc}), using 120-stock fallback.", file=sys.stderr)
 
     if len(nse_symbols) < 50:
         nse_symbols = list(FALLBACK_NSE_120)
 
-    # Optional BSE-exclusive CSV drop-in if placed in repo root
+    nse_set = {s.upper() for s in nse_symbols}
+
+    # 1) Optional BSE-exclusive CSV drop-in if placed in repo root
     bse_csv = Path("bse_equity.csv")
     if bse_csv.exists():
         try:
             df_bse = pd.read_csv(bse_csv)
-            nse_set = set(s.upper() for s in nse_symbols)
             for col in ("Security Id", "SYMBOL", "symbol", "Security Code"):
                 if col in df_bse.columns:
                     vals = df_bse[col].dropna().astype(str).str.strip().tolist()
@@ -566,6 +580,27 @@ def fetch_universe() -> Tuple[List[Tuple[str, str]], int, int]:
                     break
         except Exception as exc:
             print(f"[warn] bse_equity.csv parse error: {exc}", file=sys.stderr)
+
+    # 2) Automatic live BSE-exclusive fetch via bsedata (no manual CSV needed)
+    if not bse_exclusive:
+        try:
+            from bsedata.bse import BSE
+
+            bse = BSE(update_codes=True)
+            codes = bse.getScripCodes() or {}
+            seen_codes = set()
+            for code, cname in codes.items():
+                code_s = str(code).strip()
+                if not code_s or not code_s.isdigit() or code_s in seen_codes:
+                    continue
+                nm_norm = _norm_company_name(cname)
+                if nm_norm and nm_norm in nse_names_norm:
+                    continue
+                seen_codes.add(code_s)
+                bse_exclusive.append(code_s)
+            print(f"      bsedata fetched {len(codes)} total BSE scrips ({len(bse_exclusive)} exclusive after NSE dedupe)")
+        except Exception as exc:
+            print(f"[warn] bsedata live fetch failed ({exc}); continuing with NSE universe.", file=sys.stderr)
 
     universe = [(f"{s}.NS", "NSE") for s in nse_symbols] + [(f"{s}.BO", "BSE") for s in bse_exclusive]
     return universe, len(nse_symbols), len(bse_exclusive)
