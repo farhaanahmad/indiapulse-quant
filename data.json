@@ -1,26 +1,26 @@
 {
-  "updated_at": "30 Dec 2026, 23:52 IST",
+  "updated_at": "31 Dec 2026, 00:09 IST",
   "next_session": "Thu, 31 Dec 2026",
   "mode": "Buffett Quality + Margin-of-Safety v3 (Anti-Chase + P/E Cap + Live Options Desk)",
   "stats": {
     "nse_count": 2473,
-    "bse_exclusive_count": 0,
-    "total_scanned": 2473,
-    "liquid_passed": 679,
+    "bse_exclusive_count": 3517,
+    "total_scanned": 5990,
+    "liquid_passed": 1129,
     "deep_analyzed": 40,
-    "final_picks": 10
+    "final_picks": 0
   },
   "macro": {
     "brent": 85.0,
     "usdinr": 93.68,
-    "nifty_close": 25078.65,
-    "nifty_1d_pct": -0.78,
+    "nifty_close": 25274.85,
+    "nifty_1d_pct": -0.46,
     "regime": "Risk-Off"
   },
   "options": {
-    "updated_at": "30 Dec 2026, 23:52 IST",
-    "india_vix": 13.39,
-    "vix_change_pct": 2.19,
+    "updated_at": "31 Dec 2026, 00:09 IST",
+    "india_vix": 13.1,
+    "vix_change_pct": 1.16,
     "vix_regime": "Low IV (prefer debit spreads / ATR-buffered credit)",
     "execution_windows": "9:30–11:00 AM & 1:30–2:45 PM IST (15-min candle close confirmation)",
     "risk_rules": "Max 1–2% risk per trade; never average down losing options; avoid first 15 min.",
@@ -28,870 +28,96 @@
       "nifty50": {
         "name": "NIFTY 50",
         "symbol": "^NSEI",
-        "close": 25078.65,
-        "change_pct": -0.78,
-        "day_high": 25496.3,
-        "day_low": 25027.25,
-        "sma_20": 25647.22,
-        "atr_14": 286.76,
-        "ret_5d_pct": -1.52,
+        "close": 25274.85,
+        "change_pct": -0.46,
+        "day_high": 25428.95,
+        "day_low": 25141.8,
+        "sma_20": 25687.95,
+        "atr_14": 267.66,
+        "ret_5d_pct": -1.13,
         "trend_bias": "Cautious / Bearish",
-        "implied_1d_pts": 212,
+        "implied_1d_pts": 209,
         "implied_range": [
-          24867,
-          25290
+          25066,
+          25483
         ],
-        "atr_buffer_pts": 358,
+        "atr_buffer_pts": 335,
         "buffered_range": [
-          24720,
-          25437
+          24940,
+          25609
         ],
         "no_trade_zone": [
-          25050,
-          25100
+          25250,
+          25300
         ],
         "call_setup": {
-          "trigger": "15-min close > 25,100",
-          "trigger_level": 25100,
-          "legs": "Buy 25,100 CE + Sell 25,250 CE"
+          "trigger": "15-min close > 25,300",
+          "trigger_level": 25300,
+          "legs": "Buy 25,250 CE + Sell 25,400 CE"
         },
         "put_setup": {
-          "trigger": "15-min close < 25,050",
-          "trigger_level": 25050,
-          "legs": "Buy 25,100 PE + Sell 24,950 PE"
+          "trigger": "15-min close < 25,250",
+          "trigger_level": 25250,
+          "legs": "Buy 25,250 PE + Sell 25,100 PE"
         },
         "credit_spread": {
           "type": "Bear Call Credit Spread",
           "bias": "Income (Below Resistance)",
-          "condition": "Stay below 25,500",
-          "legs": "Sell 25,500 CE + Buy 25,650 CE",
-          "short_strike": 25500,
-          "long_strike": 25650
+          "condition": "Stay below 25,600",
+          "legs": "Sell 25,600 CE + Buy 25,750 CE",
+          "short_strike": 25600,
+          "long_strike": 25750
         }
       },
       "banknifty": {
         "name": "BANK NIFTY",
         "symbol": "^NSEBANK",
-        "close": 62653.45,
-        "change_pct": -0.31,
-        "day_high": 63366.25,
-        "day_low": 62397.25,
-        "sma_20": 63602.09,
-        "atr_14": 909.46,
-        "ret_5d_pct": -0.14,
+        "close": 62849.75,
+        "change_pct": -0.86,
+        "day_high": 63522.9,
+        "day_low": 62541.5,
+        "sma_20": 63677.82,
+        "atr_14": 882.03,
+        "ret_5d_pct": -0.09,
         "trend_bias": "Cautious / Bearish",
-        "implied_1d_pts": 528,
+        "implied_1d_pts": 519,
         "implied_range": [
-          62125,
-          63182
+          62331,
+          63368
         ],
-        "atr_buffer_pts": 1137,
+        "atr_buffer_pts": 1103,
         "buffered_range": [
-          61517,
-          63790
+          61747,
+          63952
         ],
         "no_trade_zone": [
-          62500,
-          62800
+          62700,
+          63000
         ],
         "call_setup": {
-          "trigger": "15-min close > 62,800",
-          "trigger_level": 62800,
-          "legs": "Buy 62,700 CE + Sell 63,100 CE"
+          "trigger": "15-min close > 63,000",
+          "trigger_level": 63000,
+          "legs": "Buy 62,800 CE + Sell 63,200 CE"
         },
         "put_setup": {
-          "trigger": "15-min close < 62,500",
-          "trigger_level": 62500,
-          "legs": "Buy 62,700 PE + Sell 62,300 PE"
+          "trigger": "15-min close < 62,700",
+          "trigger_level": 62700,
+          "legs": "Buy 62,800 PE + Sell 62,400 PE"
         },
         "credit_spread": {
           "type": "Bear Call Credit Spread",
           "bias": "Income (Below Resistance)",
-          "condition": "Stay below 63,800",
-          "legs": "Sell 63,800 CE + Buy 64,200 CE",
-          "short_strike": 63800,
-          "long_strike": 64200
+          "condition": "Stay below 64,000",
+          "legs": "Sell 64,000 CE + Buy 64,400 CE",
+          "short_strike": 64000,
+          "long_strike": 64400
         }
       }
     }
   },
-  "picks": [
-    {
-      "ticker": "ECLERX",
-      "name": "eClerx Services Limited",
-      "exchange": "NSE",
-      "bucket": "Mid/Small Momentum",
-      "ltp": 1649.8,
-      "change_pct": 3.36,
-      "score": 83,
-      "cat": "value",
-      "tag": "Mid/Small Momentum",
-      "pe": 21.5,
-      "eps": 76.78,
-      "div_yield": 6.0,
-      "market_cap_cr": 15177.0,
-      "vol_ratio": 1.68,
-      "rsi": 55.4,
-      "support": 1505.1,
-      "resistance": 1709.3,
-      "reason": "Score 83/100 (Mid/Small Momentum) · P/E 21.5x · Div 6.0% · Vol 1.68x",
-      "thesis": "eClerx Services Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 80, Balance Sheet 94, Valuation 83, and signed accumulation 92.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "3 Indian Stocks Riding The Canada India Trade Deal Theme",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/3-indian-stocks-riding-canada-100617209.html"
-        },
-        {
-          "title": "eClerx Services Ltd (BOM:532927) (Q2 2027) Earnings Call Highlights: 13th Straight Quarter of ...",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/eclerx-services-ltd-bom-532927-030438294.html"
-        },
-        {
-          "title": "NICE Stock And 2 Software Names Tied To Crypto Compliance Growth",
-          "url": "https://finance.yahoo.com/markets/crypto/articles/nice-stock-2-software-names-221252156.html"
-        }
-      ]
-    },
-    {
-      "ticker": "AUBANK",
-      "name": "AU Small Finance Bank Limited",
-      "exchange": "NSE",
-      "bucket": "Large-Cap Core",
-      "ltp": 978.8,
-      "change_pct": 1.92,
-      "score": 82,
-      "cat": "value",
-      "tag": "Large-Cap Core",
-      "pe": 23.5,
-      "eps": 41.69,
-      "div_yield": 10.0,
-      "market_cap_cr": 79470.3,
-      "vol_ratio": 3.09,
-      "rsi": 55.2,
-      "support": 933.2,
-      "resistance": 978.8,
-      "reason": "Score 82/100 (Large-Cap Core) · P/E 23.5x · Div 10.0% · Vol 3.09x",
-      "thesis": "AU Small Finance Bank Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 81, Balance Sheet 68, Valuation 83, and signed accumulation 100.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "Our Pick Of The Best Indian Founder Led Stocks In December 2026",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/pick-best-indian-founder-led-231831952.html"
-        },
-        {
-          "title": "3 Indian Founder Led Stocks With Earnings Growth Up To 52%",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/3-indian-founder-led-stocks-150911533.html"
-        },
-        {
-          "title": "What AU Small Finance Bank Holders Bought Into",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/au-small-finance-bank-holders-230920286.html"
-        }
-      ]
-    },
-    {
-      "ticker": "BAJFINANCE",
-      "name": "Bajaj Finance Limited",
-      "exchange": "NSE",
-      "bucket": "Large-Cap Core",
-      "ltp": 1115.4,
-      "change_pct": 2.3,
-      "score": 82,
-      "cat": "momentum",
-      "tag": "Large-Cap Core",
-      "pe": 32.1,
-      "eps": 34.78,
-      "div_yield": 50.0,
-      "market_cap_cr": 706946.1,
-      "vol_ratio": 2.32,
-      "rsi": 56.6,
-      "support": 1043.6,
-      "resistance": 1115.4,
-      "reason": "Score 82/100 (Large-Cap Core) · P/E 32.1x · Div 50.0% · Vol 2.32x",
-      "thesis": "Bajaj Finance Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 85, Balance Sheet 68, Valuation 76, and signed accumulation 100.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "India’s Bajaj Finance plans Rs4bn outlay for consumer payments – report",
-          "url": "https://www.electronicpaymentsinternational.com/news/indias-bajaj-finance-plans-rs4bn-outlay-for-consumer-payments-report/"
-        },
-        {
-          "title": "India’s Humyn Labs raises $47M to feed US robotics companies the data they need",
-          "url": "https://finance.yahoo.com/technology/ai/articles/india-humyn-labs-raises-47m-113000683.html"
-        },
-        {
-          "title": "Market Chatter: BlackRock, Goldman Sachs, Nomura Buy Into Bajaj Finance Share Offering",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/market-chatter-blackrock-goldman-sachs-090424939.html"
-        }
-      ]
-    },
-    {
-      "ticker": "LUPIN",
-      "name": "Lupin Limited",
-      "exchange": "NSE",
-      "bucket": "Large-Cap Core",
-      "ltp": 2157.1,
-      "change_pct": 1.62,
-      "score": 81,
-      "cat": "value",
-      "tag": "Large-Cap Core",
-      "pe": 19.0,
-      "eps": 113.48,
-      "div_yield": 85.0,
-      "market_cap_cr": 98653.4,
-      "vol_ratio": 1.73,
-      "rsi": 53.2,
-      "support": 2085.0,
-      "resistance": 2285.0,
-      "reason": "Score 81/100 (Large-Cap Core) · P/E 19.0x · Div 85.0% · Vol 1.73x",
-      "thesis": "Lupin Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 80, Balance Sheet 94, Valuation 83, and signed accumulation 95.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "Health Care Roundup: Market Talk",
-          "url": "https://www.wsj.com/business/health-care-roundup-market-talk-18fd75f1?siteid=yhoof2&yptr=yahoo"
-        }
-      ]
-    },
-    {
-      "ticker": "OIL",
-      "name": "Oil India Limited",
-      "exchange": "NSE",
-      "bucket": "Large-Cap Core",
-      "ltp": 427.8,
-      "change_pct": 0.9,
-      "score": 81,
-      "cat": "value",
-      "tag": "Large-Cap Core",
-      "pe": 7.6,
-      "eps": 56.2,
-      "div_yield": 4.36,
-      "market_cap_cr": 69586.3,
-      "vol_ratio": 3.12,
-      "rsi": 43.3,
-      "support": 412.25,
-      "resistance": 432.45,
-      "reason": "Score 81/100 (Large-Cap Core) · P/E 7.6x · Div 4.4% · Vol 3.12x",
-      "thesis": "Oil India Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 79, Balance Sheet 64, Valuation 100, and signed accumulation 94.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "Repsol, Reliance, ONGC Target 210,000 Bpd at Venezuela's Carabobo",
-          "url": "https://finance.yahoo.com/energy/articles/repsol-reliance-ongc-target-210-171130146.html"
-        },
-        {
-          "title": "India’s Reliance Joins $7.5 Billion Oil Project in Venezuela",
-          "url": "https://finance.yahoo.com/energy/articles/india-reliance-joins-7-5-073000786.html"
-        },
-        {
-          "title": "Oil India Stock And Saudi Aramco Shares In Focus As China Buys More Russian Oil",
-          "url": "https://finance.yahoo.com/energy/articles/oil-india-stock-saudi-aramco-120753780.html"
-        }
-      ]
-    },
-    {
-      "ticker": "ABSLAMC",
-      "name": "Aditya Birla Sun Life AMC Limited",
-      "exchange": "NSE",
-      "bucket": "Large-Cap Core",
-      "ltp": 908.4,
-      "change_pct": 1.04,
-      "score": 79,
-      "cat": "momentum",
-      "tag": "Large-Cap Core",
-      "pe": 26.7,
-      "eps": 34.04,
-      "div_yield": 2.84,
-      "market_cap_cr": 26301.6,
-      "vol_ratio": 31.64,
-      "rsi": 62.3,
-      "support": 854.0,
-      "resistance": 958.85,
-      "reason": "Score 79/100 (Large-Cap Core) · P/E 26.7x · Div 2.8% · Vol 31.64x",
-      "thesis": "Aditya Birla Sun Life AMC Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 94, Balance Sheet 68, Valuation 83, and signed accumulation 89.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "Aditya Birla Sun Life AMC Ltd (BOM:543374) Q4 2026 Earnings Call Highlights: Navigating Growth ...",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/aditya-birla-sun-life-amc-110046560.html"
-        }
-      ]
-    },
-    {
-      "ticker": "ACMESOLAR",
-      "name": "ACME Solar Holdings Limited",
-      "exchange": "NSE",
-      "bucket": "Large-Cap Core",
-      "ltp": 410.55,
-      "change_pct": 1.58,
-      "score": 77,
-      "cat": "momentum",
-      "tag": "Large-Cap Core",
-      "pe": 35.5,
-      "eps": 11.56,
-      "div_yield": 5.0,
-      "market_cap_cr": 29013.7,
-      "vol_ratio": 3.03,
-      "rsi": 53.4,
-      "support": 382.6,
-      "resistance": 421.4,
-      "reason": "Score 77/100 (Large-Cap Core) · P/E 35.5x · Div 5.0% · Vol 3.03x",
-      "thesis": "ACME Solar Holdings Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 77, Balance Sheet 46, Valuation 97, and signed accumulation 91.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "Energy & Utilities Roundup: Market Talk",
-          "url": "https://www.wsj.com/business/energy-utilities-roundup-market-talk-67302aa2?siteid=yhoof2&yptr=yahoo"
-        },
-        {
-          "title": "ACME Solar signs 300MW peak power PPA with India’s SECI",
-          "url": "https://www.energymonitor.ai/news/acme-solar-300mw-ppa-seci/"
-        },
-        {
-          "title": "ACME Solar commissions solar and BESS capacity in Rajasthan, India",
-          "url": "https://www.power-technology.com/news/acme-solar-commissions-solar-bess-capacity-rajasthan/"
-        }
-      ]
-    },
-    {
-      "ticker": "WELCORP",
-      "name": "Welspun Corp Limited",
-      "exchange": "NSE",
-      "bucket": "Large-Cap Core",
-      "ltp": 2379.8,
-      "change_pct": 1.14,
-      "score": 75,
-      "cat": "momentum",
-      "tag": "Large-Cap Core",
-      "pe": 26.5,
-      "eps": 89.74,
-      "div_yield": 21.0,
-      "market_cap_cr": 62756.3,
-      "vol_ratio": 2.16,
-      "rsi": 50.4,
-      "support": 2171.9,
-      "resistance": 2400.0,
-      "reason": "Score 75/100 (Large-Cap Core) · P/E 26.5x · Div 21.0% · Vol 2.16x",
-      "thesis": "Welspun Corp Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 72, Balance Sheet 38, Valuation 83, and signed accumulation 94.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "Perma-Pipe International Holdings Inc (PPIH) (Q3 2026) Earnings Call Highlights: 17% Sales ...",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/perma-pipe-international-holdings-inc-152036099.html"
-        },
-        {
-          "title": "India's Welspun Corp wins record $1.8 billion pipe supply order; shares jump",
-          "url": "https://sg.finance.yahoo.com/news/indias-welspun-corp-wins-record-025713276.html"
-        }
-      ]
-    },
-    {
-      "ticker": "NHPC",
-      "name": "NHPC Limited",
-      "exchange": "NSE",
-      "bucket": "Large-Cap Core",
-      "ltp": 78.53,
-      "change_pct": 2.6,
-      "score": 75,
-      "cat": "value",
-      "tag": "Large-Cap Core",
-      "pe": 18.3,
-      "eps": 4.3,
-      "div_yield": 2.1,
-      "market_cap_cr": 78883.7,
-      "vol_ratio": 1.26,
-      "rsi": 51.5,
-      "support": 74.95,
-      "resistance": 78.53,
-      "reason": "Score 75/100 (Large-Cap Core) · P/E 18.3x · Div 2.1% · Vol 1.26x",
-      "thesis": "NHPC Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 75, Balance Sheet 45, Valuation 100, and signed accumulation 90.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "NHPC Ltd (BOM:533098) Q2 2027 Earnings Call Highlights: 26% Revenue Surge, Subansiri Lower ...",
-          "url": "https://finance.yahoo.com/energy/articles/nhpc-ltd-bom-533098-q2-032228118.html"
-        },
-        {
-          "title": "NHPC and Essar announce $475m renewable project in Andhra Pradesh, India",
-          "url": "https://www.power-technology.com/news/nhpc-essar-475m-renewable-project/"
-        },
-        {
-          "title": "NHPC (NSEI:NHPC) Stock Gets Fair Value Trim As Analysts Weigh Execution And Valuation",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/nhpc-nsei-nhpc-stock-gets-121231141.html"
-        }
-      ]
-    },
-    {
-      "ticker": "KIRLOSBROS",
-      "name": "Kirloskar Brothers Limited",
-      "exchange": "NSE",
-      "bucket": "Mid/Small Momentum",
-      "ltp": 1660.1,
-      "change_pct": 3.2,
-      "score": 70,
-      "cat": "momentum",
-      "tag": "Mid/Small Momentum",
-      "pe": 35.1,
-      "eps": 47.36,
-      "div_yield": 44.0,
-      "market_cap_cr": 13182.7,
-      "vol_ratio": 16.37,
-      "rsi": 57.3,
-      "support": 1561.7,
-      "resistance": 1739.9,
-      "reason": "Score 70/100 (Mid/Small Momentum) · P/E 35.1x · Div 44.0% · Vol 16.37x",
-      "thesis": "Kirloskar Brothers Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 56, Balance Sheet 94, Valuation 53, and signed accumulation 95.",
-      "risks": [
-        "Overnight global cues & opening gap risk."
-      ],
-      "news": [
-        {
-          "title": "Kirloskar Brothers Ltd (BOM:500241) Q3 2026 Earnings Call Highlights: Strong International ...",
-          "url": "https://finance.yahoo.com/news/kirloskar-brothers-ltd-bom-500241-110049423.html"
-        }
-      ]
-    }
-  ],
+  "picks": [],
   "buckets": {
-    "large_cap_core": [
-      {
-        "ticker": "AUBANK",
-        "name": "AU Small Finance Bank Limited",
-        "exchange": "NSE",
-        "bucket": "Large-Cap Core",
-        "ltp": 978.8,
-        "change_pct": 1.92,
-        "score": 82,
-        "cat": "value",
-        "tag": "Large-Cap Core",
-        "pe": 23.5,
-        "eps": 41.69,
-        "div_yield": 10.0,
-        "market_cap_cr": 79470.3,
-        "vol_ratio": 3.09,
-        "rsi": 55.2,
-        "support": 933.2,
-        "resistance": 978.8,
-        "reason": "Score 82/100 (Large-Cap Core) · P/E 23.5x · Div 10.0% · Vol 3.09x",
-        "thesis": "AU Small Finance Bank Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 81, Balance Sheet 68, Valuation 83, and signed accumulation 100.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": [
-          {
-            "title": "Our Pick Of The Best Indian Founder Led Stocks In December 2026",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/pick-best-indian-founder-led-231831952.html"
-          },
-          {
-            "title": "3 Indian Founder Led Stocks With Earnings Growth Up To 52%",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/3-indian-founder-led-stocks-150911533.html"
-          },
-          {
-            "title": "What AU Small Finance Bank Holders Bought Into",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/au-small-finance-bank-holders-230920286.html"
-          }
-        ]
-      },
-      {
-        "ticker": "BAJFINANCE",
-        "name": "Bajaj Finance Limited",
-        "exchange": "NSE",
-        "bucket": "Large-Cap Core",
-        "ltp": 1115.4,
-        "change_pct": 2.3,
-        "score": 82,
-        "cat": "momentum",
-        "tag": "Large-Cap Core",
-        "pe": 32.1,
-        "eps": 34.78,
-        "div_yield": 50.0,
-        "market_cap_cr": 706946.1,
-        "vol_ratio": 2.32,
-        "rsi": 56.6,
-        "support": 1043.6,
-        "resistance": 1115.4,
-        "reason": "Score 82/100 (Large-Cap Core) · P/E 32.1x · Div 50.0% · Vol 2.32x",
-        "thesis": "Bajaj Finance Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 85, Balance Sheet 68, Valuation 76, and signed accumulation 100.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": [
-          {
-            "title": "India’s Bajaj Finance plans Rs4bn outlay for consumer payments – report",
-            "url": "https://www.electronicpaymentsinternational.com/news/indias-bajaj-finance-plans-rs4bn-outlay-for-consumer-payments-report/"
-          },
-          {
-            "title": "India’s Humyn Labs raises $47M to feed US robotics companies the data they need",
-            "url": "https://finance.yahoo.com/technology/ai/articles/india-humyn-labs-raises-47m-113000683.html"
-          },
-          {
-            "title": "Market Chatter: BlackRock, Goldman Sachs, Nomura Buy Into Bajaj Finance Share Offering",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/market-chatter-blackrock-goldman-sachs-090424939.html"
-          }
-        ]
-      },
-      {
-        "ticker": "LUPIN",
-        "name": "Lupin Limited",
-        "exchange": "NSE",
-        "bucket": "Large-Cap Core",
-        "ltp": 2157.1,
-        "change_pct": 1.62,
-        "score": 81,
-        "cat": "value",
-        "tag": "Large-Cap Core",
-        "pe": 19.0,
-        "eps": 113.48,
-        "div_yield": 85.0,
-        "market_cap_cr": 98653.4,
-        "vol_ratio": 1.73,
-        "rsi": 53.2,
-        "support": 2085.0,
-        "resistance": 2285.0,
-        "reason": "Score 81/100 (Large-Cap Core) · P/E 19.0x · Div 85.0% · Vol 1.73x",
-        "thesis": "Lupin Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 80, Balance Sheet 94, Valuation 83, and signed accumulation 95.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": [
-          {
-            "title": "Health Care Roundup: Market Talk",
-            "url": "https://www.wsj.com/business/health-care-roundup-market-talk-18fd75f1?siteid=yhoof2&yptr=yahoo"
-          }
-        ]
-      },
-      {
-        "ticker": "OIL",
-        "name": "Oil India Limited",
-        "exchange": "NSE",
-        "bucket": "Large-Cap Core",
-        "ltp": 427.8,
-        "change_pct": 0.9,
-        "score": 81,
-        "cat": "value",
-        "tag": "Large-Cap Core",
-        "pe": 7.6,
-        "eps": 56.2,
-        "div_yield": 4.36,
-        "market_cap_cr": 69586.3,
-        "vol_ratio": 3.12,
-        "rsi": 43.3,
-        "support": 412.25,
-        "resistance": 432.45,
-        "reason": "Score 81/100 (Large-Cap Core) · P/E 7.6x · Div 4.4% · Vol 3.12x",
-        "thesis": "Oil India Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 79, Balance Sheet 64, Valuation 100, and signed accumulation 94.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": [
-          {
-            "title": "Repsol, Reliance, ONGC Target 210,000 Bpd at Venezuela's Carabobo",
-            "url": "https://finance.yahoo.com/energy/articles/repsol-reliance-ongc-target-210-171130146.html"
-          },
-          {
-            "title": "India’s Reliance Joins $7.5 Billion Oil Project in Venezuela",
-            "url": "https://finance.yahoo.com/energy/articles/india-reliance-joins-7-5-073000786.html"
-          },
-          {
-            "title": "Oil India Stock And Saudi Aramco Shares In Focus As China Buys More Russian Oil",
-            "url": "https://finance.yahoo.com/energy/articles/oil-india-stock-saudi-aramco-120753780.html"
-          }
-        ]
-      },
-      {
-        "ticker": "ABSLAMC",
-        "name": "Aditya Birla Sun Life AMC Limited",
-        "exchange": "NSE",
-        "bucket": "Large-Cap Core",
-        "ltp": 908.4,
-        "change_pct": 1.04,
-        "score": 79,
-        "cat": "momentum",
-        "tag": "Large-Cap Core",
-        "pe": 26.7,
-        "eps": 34.04,
-        "div_yield": 2.84,
-        "market_cap_cr": 26301.6,
-        "vol_ratio": 31.64,
-        "rsi": 62.3,
-        "support": 854.0,
-        "resistance": 958.85,
-        "reason": "Score 79/100 (Large-Cap Core) · P/E 26.7x · Div 2.8% · Vol 31.64x",
-        "thesis": "Aditya Birla Sun Life AMC Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 94, Balance Sheet 68, Valuation 83, and signed accumulation 89.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": [
-          {
-            "title": "Aditya Birla Sun Life AMC Ltd (BOM:543374) Q4 2026 Earnings Call Highlights: Navigating Growth ...",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/aditya-birla-sun-life-amc-110046560.html"
-          }
-        ]
-      },
-      {
-        "ticker": "ACMESOLAR",
-        "name": "ACME Solar Holdings Limited",
-        "exchange": "NSE",
-        "bucket": "Large-Cap Core",
-        "ltp": 410.55,
-        "change_pct": 1.58,
-        "score": 77,
-        "cat": "momentum",
-        "tag": "Large-Cap Core",
-        "pe": 35.5,
-        "eps": 11.56,
-        "div_yield": 5.0,
-        "market_cap_cr": 29013.7,
-        "vol_ratio": 3.03,
-        "rsi": 53.4,
-        "support": 382.6,
-        "resistance": 421.4,
-        "reason": "Score 77/100 (Large-Cap Core) · P/E 35.5x · Div 5.0% · Vol 3.03x",
-        "thesis": "ACME Solar Holdings Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 77, Balance Sheet 46, Valuation 97, and signed accumulation 91.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": [
-          {
-            "title": "Energy & Utilities Roundup: Market Talk",
-            "url": "https://www.wsj.com/business/energy-utilities-roundup-market-talk-67302aa2?siteid=yhoof2&yptr=yahoo"
-          },
-          {
-            "title": "ACME Solar signs 300MW peak power PPA with India’s SECI",
-            "url": "https://www.energymonitor.ai/news/acme-solar-300mw-ppa-seci/"
-          },
-          {
-            "title": "ACME Solar commissions solar and BESS capacity in Rajasthan, India",
-            "url": "https://www.power-technology.com/news/acme-solar-commissions-solar-bess-capacity-rajasthan/"
-          }
-        ]
-      }
-    ],
-    "mid_small_momentum": [
-      {
-        "ticker": "ECLERX",
-        "name": "eClerx Services Limited",
-        "exchange": "NSE",
-        "bucket": "Mid/Small Momentum",
-        "ltp": 1649.8,
-        "change_pct": 3.36,
-        "score": 83,
-        "cat": "value",
-        "tag": "Mid/Small Momentum",
-        "pe": 21.5,
-        "eps": 76.78,
-        "div_yield": 6.0,
-        "market_cap_cr": 15177.0,
-        "vol_ratio": 1.68,
-        "rsi": 55.4,
-        "support": 1505.1,
-        "resistance": 1709.3,
-        "reason": "Score 83/100 (Mid/Small Momentum) · P/E 21.5x · Div 6.0% · Vol 1.68x",
-        "thesis": "eClerx Services Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 80, Balance Sheet 94, Valuation 83, and signed accumulation 92.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": [
-          {
-            "title": "3 Indian Stocks Riding The Canada India Trade Deal Theme",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/3-indian-stocks-riding-canada-100617209.html"
-          },
-          {
-            "title": "eClerx Services Ltd (BOM:532927) (Q2 2027) Earnings Call Highlights: 13th Straight Quarter of ...",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/eclerx-services-ltd-bom-532927-030438294.html"
-          },
-          {
-            "title": "NICE Stock And 2 Software Names Tied To Crypto Compliance Growth",
-            "url": "https://finance.yahoo.com/markets/crypto/articles/nice-stock-2-software-names-221252156.html"
-          }
-        ]
-      },
-      {
-        "ticker": "KIRLOSBROS",
-        "name": "Kirloskar Brothers Limited",
-        "exchange": "NSE",
-        "bucket": "Mid/Small Momentum",
-        "ltp": 1660.1,
-        "change_pct": 3.2,
-        "score": 70,
-        "cat": "momentum",
-        "tag": "Mid/Small Momentum",
-        "pe": 35.1,
-        "eps": 47.36,
-        "div_yield": 44.0,
-        "market_cap_cr": 13182.7,
-        "vol_ratio": 16.37,
-        "rsi": 57.3,
-        "support": 1561.7,
-        "resistance": 1739.9,
-        "reason": "Score 70/100 (Mid/Small Momentum) · P/E 35.1x · Div 44.0% · Vol 16.37x",
-        "thesis": "Kirloskar Brothers Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 56, Balance Sheet 94, Valuation 53, and signed accumulation 95.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": [
-          {
-            "title": "Kirloskar Brothers Ltd (BOM:500241) Q3 2026 Earnings Call Highlights: Strong International ...",
-            "url": "https://finance.yahoo.com/news/kirloskar-brothers-ltd-bom-500241-110049423.html"
-          }
-        ]
-      },
-      {
-        "ticker": "RSL",
-        "name": "Rajputana Stainless Limited",
-        "exchange": "NSE",
-        "bucket": "Mid/Small Momentum",
-        "ltp": 163.92,
-        "change_pct": 1.2,
-        "score": 68,
-        "cat": "value",
-        "tag": "Mid/Small Momentum",
-        "pe": 19.1,
-        "eps": 8.6,
-        "div_yield": 31.0,
-        "market_cap_cr": 1369.8,
-        "vol_ratio": 3.01,
-        "rsi": 56.1,
-        "support": 153.64,
-        "resistance": 169.75,
-        "reason": "Score 68/100 (Mid/Small Momentum) · P/E 19.1x · Div 31.0% · Vol 3.01x",
-        "thesis": "Rajputana Stainless Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 45, Balance Sheet 46, Valuation 83, and signed accumulation 90.",
-        "risks": [
-          "Overnight global cues & opening gap risk."
-        ],
-        "news": []
-      },
-      {
-        "ticker": "STEELCAS",
-        "name": "Steelcast Limited",
-        "exchange": "NSE",
-        "bucket": "Mid/Small Momentum",
-        "ltp": 364.0,
-        "change_pct": 0.34,
-        "score": 55,
-        "cat": "momentum",
-        "tag": "Mid/Small Momentum",
-        "pe": 40.4,
-        "eps": 9.0,
-        "div_yield": 50.0,
-        "market_cap_cr": 3683.7,
-        "vol_ratio": 2.74,
-        "rsi": 58.8,
-        "support": 330.3,
-        "resistance": 370.7,
-        "reason": "Score 55/100 (Mid/Small Momentum) · P/E 40.4x · Div 50.0% · Vol 2.74x",
-        "thesis": "Steelcast Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 80, Balance Sheet 66, Valuation 25, and signed accumulation 93.",
-        "risks": [
-          "Elevated P/E (40.4x > 40x)"
-        ],
-        "news": [
-          {
-            "title": "Steelcast Ltd (BOM:513517) (Q2 2027) Earnings Call Highlights: 29% Revenue Surge, Debt-Free ...",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/steelcast-ltd-bom-513517-q2-170119587.html"
-          },
-          {
-            "title": "Steelcast Ltd (BOM:513517) (Q1 2027) Earnings Call Highlights: 17% Revenue Growth and Ambitious ...",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/steelcast-ltd-bom-513517-q1-010133652.html"
-          },
-          {
-            "title": "Steelcast Ltd (BOM:513517) Q4 2026 Earnings Call Highlights: Strong Revenue Growth and ...",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/steelcast-ltd-bom-513517-q4-010131687.html"
-          }
-        ]
-      },
-      {
-        "ticker": "KFINTECH",
-        "name": "KFin Technologies Limited",
-        "exchange": "NSE",
-        "bucket": "Mid/Small Momentum",
-        "ltp": 1000.2,
-        "change_pct": 0.93,
-        "score": 54,
-        "cat": "momentum",
-        "tag": "Mid/Small Momentum",
-        "pe": 48.8,
-        "eps": 20.48,
-        "div_yield": 1.21,
-        "market_cap_cr": 17296.5,
-        "vol_ratio": 1.98,
-        "rsi": 55.4,
-        "support": 956.15,
-        "resistance": 1018.95,
-        "reason": "Score 54/100 (Mid/Small Momentum) · P/E 48.8x · Div 1.2% · Vol 1.98x",
-        "thesis": "KFin Technologies Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 88, Balance Sheet 46, Valuation 36, and signed accumulation 92.",
-        "risks": [
-          "Elevated P/E (48.8x > 40x)"
-        ],
-        "news": [
-          {
-            "title": "What KFin Technologies Bears Saw Before The Fall",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/kfin-technologies-bears-saw-fall-130819203.html"
-          },
-          {
-            "title": "3 Stocks For Tighter Money Movement Rules Including London Stock Exchange Group",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/3-stocks-tighter-money-movement-001438895.html"
-          },
-          {
-            "title": "KFin Technologies Ltd (BOM:543720) Q1 2027 Earnings Call Highlights: Strong Revenue Growth ...",
-            "url": "https://finance.yahoo.com/markets/stocks/articles/kfin-technologies-ltd-bom-543720-010337808.html"
-          }
-        ]
-      },
-      {
-        "ticker": "TVSMOTOR",
-        "name": "TVS Motor Company Limited",
-        "exchange": "NSE",
-        "bucket": "Mid/Small Momentum",
-        "ltp": 4349.0,
-        "change_pct": 0.96,
-        "score": 54,
-        "cat": "momentum",
-        "tag": "Mid/Small Momentum",
-        "pe": 54.0,
-        "eps": 80.55,
-        "div_yield": 28.0,
-        "market_cap_cr": null,
-        "vol_ratio": 2.32,
-        "rsi": 46.7,
-        "support": 4201.7,
-        "resistance": 4429.8,
-        "reason": "Score 54/100 (Mid/Small Momentum) · P/E 54.0x · Div 28.0% · Vol 2.32x",
-        "thesis": "TVS Motor Company Limited passed the Buffett Quality + Margin-of-Safety screen with Moat 76, Balance Sheet 30, Valuation 43, and signed accumulation 91.",
-        "risks": [
-          "Elevated P/E (54.0x > 40x)"
-        ],
-        "news": [
-          {
-            "title": "Kotak wealth arm bets on India’s family succession demand – report",
-            "url": "https://www.privatebankerinternational.com/news/kotak-wealth-arm-indias-family-succession-demand/"
-          },
-          {
-            "title": "India's TVS Motor buys half of Italian Moto2 team",
-            "url": "http://www.intellinews.com/indias-tvs-motor-buys-half-of-italian-moto2-team/"
-          },
-          {
-            "title": "India's TVS Motor names Peyman Kargar as CEO from 2027",
-            "url": "https://sg.finance.yahoo.com/news/indias-tvs-motor-company-names-050404425.html"
-          }
-        ]
-      }
-    ]
+    "large_cap_core": [],
+    "mid_small_momentum": []
   }
 }
