@@ -2,7 +2,7 @@ name: Daily Full NSE+BSE 5000+ Scan
 
 on:
   schedule:
-    - cron: '45 10 * * 1-5' # 4:15 PM IST, Monday-Friday
+    - cron: '53 10 * * 1-5' # 4:23 PM IST, Monday-Friday
   workflow_dispatch:        # Lets you trigger a scan manually anytime
 
 permissions:
