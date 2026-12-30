@@ -1,53 +1,53 @@
 {
-  "updated_at": "29 Dec 2026, 23:49 IST",
-  "next_session": "Wed, 30 Dec 2026",
+  "updated_at": "30 Dec 2026, 22:52 IST",
+  "next_session": "Thu, 31 Dec 2026",
   "stats": {
-    "nse_count": 2633,
+    "nse_count": 2636,
     "bse_exclusive_count": 3439,
-    "total_scanned": 6072,
-    "liquid_passed": 1133,
+    "total_scanned": 6075,
+    "liquid_passed": 687,
     "deep_analyzed": 40,
     "final_picks": 10,
-    "runtime_sec": 210.2
+    "runtime_sec": 211.4
   },
   "macro": {
-    "nifty_chg": -0.46,
-    "sp500_chg": -0.42,
-    "nasdaq_chg": -0.58,
-    "usdinr": 93.57,
-    "usdinr_chg": 0.78,
-    "brent": 87.46,
-    "us10y": 5.07
+    "nifty_chg": -0.78,
+    "sp500_chg": -0.61,
+    "nasdaq_chg": -0.66,
+    "usdinr": 93.68,
+    "usdinr_chg": 0.19,
+    "brent": 75.0,
+    "us10y": 5.05
   },
   "picks": [
     {
       "rank": 1,
-      "ticker": "SYNCOMF",
+      "ticker": "CPPLUS",
       "exchange": "NSE",
-      "name": "Syncom Formulations (India) Limited",
+      "name": "Aditya Infotech Limited",
       "sector": "Indian Equities",
       "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
-      "score": 56,
-      "ltp": 32.21,
-      "chg": 12.54,
-      "ret_5d": 10.31,
-      "vol_ratio": 3.85,
-      "turnover_cr": 181.3,
-      "rsi": 63.1,
+      "score": 55,
+      "ltp": 4720.5,
+      "chg": 7.26,
+      "ret_5d": 12.53,
+      "vol_ratio": 6.21,
+      "turnover_cr": 113.6,
+      "rsi": 65.5,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 28.5,
-      "resistance": 32.6,
+      "support": 4173.6,
+      "resistance": 4848.5,
       "high_52": null,
       "low_52": null,
-      "reason": "Accumulation confirmation: +12.54% close (90% intraday strength) on 3.85x avg volume.",
+      "reason": "Accumulation confirmation: +7.26% close (73% intraday strength) on 6.21x avg volume.",
       "thesis": [
-        "Accumulation confirmation: +12.54% close (90% intraday strength) on 3.85x avg volume."
+        "Accumulation confirmation: +7.26% close (73% intraday strength) on 6.21x avg volume."
       ],
       "risks": [
         "Broad market or overnight global cues can sway short-term prices regardless of business quality."
@@ -56,202 +56,32 @@
     },
     {
       "rank": 2,
-      "ticker": "NRAIL",
+      "ticker": "FLUOROCHEM",
       "exchange": "NSE",
-      "name": "N R Agarwal Industries Limited",
-      "sector": "Indian Equities",
-      "tag": "Accumulation Setup",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 55,
-      "ltp": 764.5,
-      "chg": 8.52,
-      "ret_5d": 13.71,
-      "vol_ratio": 7.24,
-      "turnover_cr": 6.7,
-      "rsi": 67.8,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 677.3,
-      "resistance": 834.0,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Scored 55/100 on Buffett quality & margin-of-safety screen.",
-      "thesis": [],
-      "risks": [
-        "Moderate liquidity (₹6.7 Cr/day avg); use limit orders."
-      ],
-      "news": []
-    },
-    {
-      "rank": 3,
-      "ticker": "OMNI",
-      "exchange": "NSE",
-      "name": "Omnitech Engineering Limited",
-      "sector": "Indian Equities",
-      "tag": "Accumulation Setup",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 55,
-      "ltp": 698.25,
-      "chg": 4.16,
-      "ret_5d": 10.37,
-      "vol_ratio": 3.8,
-      "turnover_cr": 9.3,
-      "rsi": 71.7,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 632.0,
-      "resistance": 739.85,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Accumulation confirmation: +4.16% close (88% intraday strength) on 3.80x avg volume.",
-      "thesis": [
-        "Accumulation confirmation: +4.16% close (88% intraday strength) on 3.80x avg volume."
-      ],
-      "risks": [
-        "RSI at 71.7 is approaching overbought territory; consider staggered entries.",
-        "Moderate liquidity (₹9.3 Cr/day avg); use limit orders."
-      ],
-      "news": []
-    },
-    {
-      "rank": 4,
-      "ticker": "RENTOMOJO",
-      "exchange": "NSE",
-      "name": "Rentomojo Limited",
-      "sector": "Indian Equities",
-      "tag": "Accumulation Setup",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 55,
-      "ltp": 678.15,
-      "chg": 3.92,
-      "ret_5d": 12.24,
-      "vol_ratio": 2.64,
-      "turnover_cr": 65.0,
-      "rsi": 69.4,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 578.45,
-      "resistance": 683.5,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Accumulation confirmation: +3.92% close (85% intraday strength) on 2.64x avg volume.",
-      "thesis": [
-        "Accumulation confirmation: +3.92% close (85% intraday strength) on 2.64x avg volume."
-      ],
-      "risks": [
-        "RSI at 69.4 is approaching overbought territory; consider staggered entries."
-      ],
-      "news": []
-    },
-    {
-      "rank": 5,
-      "ticker": "VADILALIND",
-      "exchange": "NSE",
-      "name": "Vadilal Industries Limited",
-      "sector": "Indian Equities",
-      "tag": "Accumulation Setup",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 55,
-      "ltp": 8182.5,
-      "chg": 4.18,
-      "ret_5d": 13.15,
-      "vol_ratio": 2.91,
-      "turnover_cr": 13.6,
-      "rsi": 69.1,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 7120.5,
-      "resistance": 8222.0,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Accumulation confirmation: +4.18% close (90% intraday strength) on 2.91x avg volume.",
-      "thesis": [
-        "Accumulation confirmation: +4.18% close (90% intraday strength) on 2.91x avg volume."
-      ],
-      "risks": [
-        "RSI at 69.1 is approaching overbought territory; consider staggered entries.",
-        "Moderate liquidity (₹13.6 Cr/day avg); use limit orders."
-      ],
-      "news": []
-    },
-    {
-      "rank": 6,
-      "ticker": "MKJEWELS",
-      "exchange": "NSE",
-      "name": "M. K. Sons Fine Jewels Limited",
+      "name": "Gujarat Fluorochemicals Limited",
       "sector": "Indian Equities",
       "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
       "score": 54,
-      "ltp": 201.48,
-      "chg": 1.89,
-      "ret_5d": 20.89,
-      "vol_ratio": 3.95,
-      "turnover_cr": 64.2,
-      "rsi": 76.3,
+      "ltp": 5605.5,
+      "chg": 6.69,
+      "ret_5d": 2.56,
+      "vol_ratio": 6.52,
+      "turnover_cr": 140.7,
+      "rsi": 59.8,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 162.5,
-      "resistance": 211.79,
+      "support": 5198.8,
+      "resistance": 5750.0,
       "high_52": null,
       "low_52": null,
-      "reason": "Accumulation confirmation: +1.89% close (65% intraday strength) on 3.95x avg volume.",
+      "reason": "Accumulation confirmation: +6.69% close (86% intraday strength) on 6.52x avg volume.",
       "thesis": [
-        "Accumulation confirmation: +1.89% close (65% intraday strength) on 3.95x avg volume."
-      ],
-      "risks": [
-        "RSI at 76.3 is approaching overbought territory; consider staggered entries."
-      ],
-      "news": []
-    },
-    {
-      "rank": 7,
-      "ticker": "SEDEMAC",
-      "exchange": "NSE",
-      "name": "SEDEMAC Mechatronics Limited",
-      "sector": "Indian Equities",
-      "tag": "Accumulation Setup",
-      "cat": [
-        "Momentum"
-      ],
-      "score": 54,
-      "ltp": 3817.6,
-      "chg": 6.98,
-      "ret_5d": 2.91,
-      "vol_ratio": 3.73,
-      "turnover_cr": 50.5,
-      "rsi": 66.2,
-      "pe": 0.0,
-      "eps": null,
-      "div": 0.0,
-      "mcap_cr": null,
-      "support": 3434.1,
-      "resistance": 3869.2,
-      "high_52": null,
-      "low_52": null,
-      "reason": "Accumulation confirmation: +6.98% close (83% intraday strength) on 3.73x avg volume.",
-      "thesis": [
-        "Accumulation confirmation: +6.98% close (83% intraday strength) on 3.73x avg volume."
+        "Accumulation confirmation: +6.69% close (86% intraday strength) on 6.52x avg volume."
       ],
       "risks": [
         "Broad market or overnight global cues can sway short-term prices regardless of business quality."
@@ -259,33 +89,204 @@
       "news": []
     },
     {
-      "rank": 8,
-      "ticker": "SKYWAYS",
+      "rank": 3,
+      "ticker": "NGLFINE",
       "exchange": "NSE",
-      "name": "Skyways Air Services Limited",
+      "name": "NGL Fine-Chem Limited",
       "sector": "Indian Equities",
       "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
       "score": 54,
-      "ltp": 123.87,
-      "chg": 13.06,
-      "ret_5d": 2.86,
-      "vol_ratio": 13.95,
-      "turnover_cr": 59.4,
-      "rsi": 58.5,
+      "ltp": 3238.6,
+      "chg": 5.71,
+      "ret_5d": 9.82,
+      "vol_ratio": 9.44,
+      "turnover_cr": 4.4,
+      "rsi": 69.5,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 108.4,
-      "resistance": 138.3,
+      "support": 2925.8,
+      "resistance": 3389.9,
       "high_52": null,
       "low_52": null,
-      "reason": "Accumulation confirmation: +13.06% close (77% intraday strength) on 13.95x avg volume.",
+      "reason": "Accumulation confirmation: +5.71% close (60% intraday strength) on 9.44x avg volume.",
       "thesis": [
-        "Accumulation confirmation: +13.06% close (77% intraday strength) on 13.95x avg volume."
+        "Accumulation confirmation: +5.71% close (60% intraday strength) on 9.44x avg volume."
+      ],
+      "risks": [
+        "RSI at 69.5 is approaching overbought territory; consider staggered entries.",
+        "Moderate liquidity (₹4.4 Cr/day avg); use limit orders."
+      ],
+      "news": []
+    },
+    {
+      "rank": 4,
+      "ticker": "SONACOMS",
+      "exchange": "NSE",
+      "name": "Sona BLW Precision Forgings Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 1034.0,
+      "chg": 2.38,
+      "ret_5d": 7.04,
+      "vol_ratio": 2.85,
+      "turnover_cr": 203.6,
+      "rsi": 67.6,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 961.9,
+      "resistance": 1034.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +2.38% close (100% intraday strength) on 2.85x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +2.38% close (100% intraday strength) on 2.85x avg volume."
+      ],
+      "risks": [
+        "Broad market or overnight global cues can sway short-term prices regardless of business quality."
+      ],
+      "news": []
+    },
+    {
+      "rank": 5,
+      "ticker": "CRAFTSMAN",
+      "exchange": "NSE",
+      "name": "Craftsman Automation Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 14193.0,
+      "chg": 4.05,
+      "ret_5d": 7.77,
+      "vol_ratio": 2.87,
+      "turnover_cr": 68.2,
+      "rsi": 73.7,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 13152.0,
+      "resistance": 14397.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +4.05% close (79% intraday strength) on 2.87x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +4.05% close (79% intraday strength) on 2.87x avg volume."
+      ],
+      "risks": [
+        "RSI at 73.7 is approaching overbought territory; consider staggered entries."
+      ],
+      "news": []
+    },
+    {
+      "rank": 6,
+      "ticker": "AEGISLOG",
+      "exchange": "NSE",
+      "name": "Aegis Logistics Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 1618.6,
+      "chg": 3.72,
+      "ret_5d": 9.22,
+      "vol_ratio": 1.89,
+      "turnover_cr": 150.4,
+      "rsi": 74.6,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 1465.9,
+      "resistance": 1633.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +3.72% close (80% intraday strength) on 1.89x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +3.72% close (80% intraday strength) on 1.89x avg volume."
+      ],
+      "risks": [
+        "RSI at 74.6 is approaching overbought territory; consider staggered entries."
+      ],
+      "news": []
+    },
+    {
+      "rank": 7,
+      "ticker": "AETHER",
+      "exchange": "NSE",
+      "name": "Aether Industries Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 2150.0,
+      "chg": 2.53,
+      "ret_5d": 8.2,
+      "vol_ratio": 3.0,
+      "turnover_cr": 95.4,
+      "rsi": 70.6,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 1978.0,
+      "resistance": 2198.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +2.53% close (61% intraday strength) on 3.00x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +2.53% close (61% intraday strength) on 3.00x avg volume."
+      ],
+      "risks": [
+        "RSI at 70.6 is approaching overbought territory; consider staggered entries."
+      ],
+      "news": []
+    },
+    {
+      "rank": 8,
+      "ticker": "SANSERA",
+      "exchange": "NSE",
+      "name": "Sansera Engineering Limited",
+      "sector": "Indian Equities",
+      "tag": "Accumulation Setup",
+      "cat": [
+        "Momentum"
+      ],
+      "score": 54,
+      "ltp": 5511.5,
+      "chg": 4.66,
+      "ret_5d": 5.59,
+      "vol_ratio": 5.08,
+      "turnover_cr": 150.3,
+      "rsi": 64.8,
+      "pe": 0.0,
+      "eps": null,
+      "div": 0.0,
+      "mcap_cr": null,
+      "support": 5176.5,
+      "resistance": 5611.0,
+      "high_52": null,
+      "low_52": null,
+      "reason": "Accumulation confirmation: +4.66% close (73% intraday strength) on 5.08x avg volume.",
+      "thesis": [
+        "Accumulation confirmation: +4.66% close (73% intraday strength) on 5.08x avg volume."
       ],
       "risks": [
         "Broad market or overnight global cues can sway short-term prices regardless of business quality."
@@ -294,66 +295,67 @@
     },
     {
       "rank": 9,
-      "ticker": "ASIANHOTNR",
+      "ticker": "LINCOLN",
       "exchange": "NSE",
-      "name": "Asian Hotels (North) Limited",
+      "name": "Lincoln Pharmaceuticals Limited",
       "sector": "Indian Equities",
-      "tag": "Accumulation Setup",
+      "tag": "Momentum Pick",
       "cat": [
         "Momentum"
       ],
       "score": 54,
-      "ltp": 321.75,
-      "chg": 9.22,
-      "ret_5d": 9.66,
-      "vol_ratio": 3.46,
-      "turnover_cr": 2.4,
-      "rsi": 55.4,
+      "ltp": 635.9,
+      "chg": 2.46,
+      "ret_5d": 9.44,
+      "vol_ratio": 1.35,
+      "turnover_cr": 8.6,
+      "rsi": 70.7,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 280.6,
-      "resistance": 369.0,
+      "support": 575.05,
+      "resistance": 670.8,
       "high_52": null,
       "low_52": null,
-      "reason": "Accumulation confirmation: +9.22% close (75% intraday strength) on 3.46x avg volume.",
+      "reason": "Accumulation confirmation: +2.46% close (82% intraday strength) on 1.35x avg volume.",
       "thesis": [
-        "Accumulation confirmation: +9.22% close (75% intraday strength) on 3.46x avg volume."
+        "Accumulation confirmation: +2.46% close (82% intraday strength) on 1.35x avg volume."
       ],
       "risks": [
-        "Moderate liquidity (₹2.4 Cr/day avg); use limit orders."
+        "RSI at 70.7 is approaching overbought territory; consider staggered entries.",
+        "Moderate liquidity (₹8.6 Cr/day avg); use limit orders."
       ],
       "news": []
     },
     {
       "rank": 10,
-      "ticker": "KWIL",
+      "ticker": "LENSKART",
       "exchange": "NSE",
-      "name": "Kwality Wall's (India) Limited",
+      "name": "Lenskart Solutions Limited",
       "sector": "Indian Equities",
       "tag": "Accumulation Setup",
       "cat": [
         "Momentum"
       ],
       "score": 54,
-      "ltp": 43.22,
-      "chg": 5.78,
-      "ret_5d": 6.64,
-      "vol_ratio": 2.59,
-      "turnover_cr": 40.1,
-      "rsi": 59.0,
+      "ltp": 745.0,
+      "chg": 4.12,
+      "ret_5d": 4.63,
+      "vol_ratio": 3.75,
+      "turnover_cr": 328.8,
+      "rsi": 63.8,
       "pe": 0.0,
       "eps": null,
       "div": 0.0,
       "mcap_cr": null,
-      "support": 38.78,
-      "resistance": 44.58,
+      "support": 704.85,
+      "resistance": 762.75,
       "high_52": null,
       "low_52": null,
-      "reason": "Accumulation confirmation: +5.78% close (75% intraday strength) on 2.59x avg volume.",
+      "reason": "Accumulation confirmation: +4.12% close (100% intraday strength) on 3.75x avg volume.",
       "thesis": [
-        "Accumulation confirmation: +5.78% close (75% intraday strength) on 2.59x avg volume."
+        "Accumulation confirmation: +4.12% close (100% intraday strength) on 3.75x avg volume."
       ],
       "risks": [
         "Broad market or overnight global cues can sway short-term prices regardless of business quality."
