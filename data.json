@@ -1,5 +1,5 @@
 {
-  "updated_at": "30 Dec 2026, 22:52 IST",
+  "updated_at": "30 Dec 2026, 23:36 IST",
   "next_session": "Thu, 31 Dec 2026",
   "stats": {
     "nse_count": 2636,
@@ -8,16 +8,16 @@
     "liquid_passed": 687,
     "deep_analyzed": 40,
     "final_picks": 10,
-    "runtime_sec": 211.4
+    "runtime_sec": 190.4
   },
   "macro": {
     "nifty_chg": -0.78,
-    "sp500_chg": -0.61,
-    "nasdaq_chg": -0.66,
+    "sp500_chg": -0.81,
+    "nasdaq_chg": -0.96,
     "usdinr": 93.68,
     "usdinr_chg": 0.19,
     "brent": 75.0,
-    "us10y": 5.05
+    "us10y": 5.06
   },
   "picks": [
     {
