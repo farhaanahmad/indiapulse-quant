@@ -549,8 +549,58 @@
           }
           render();
         }
+        if (data.options && data.options.indices) {
+          renderLiveOptions(data.options);
+        }
       } catch (_) {}
     }
+
+function renderLiveOptions(opts) {
+const panel = document.getElementById('panel-options');
+if (!panel || !opts || !opts.indices) return;
+const fmtNum = (n, d = 2) => typeof n === 'number' && !isNaN(n) ? n.toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+const fmtInt = (n) => typeof n === 'number' && !isNaN(n) ? Math.round(n).toLocaleString('en-IN') : '—';
+const fmtPct = (n) => typeof n === 'number' && !isNaN(n) ? `${n >= 0 ? '+' : ''}${n.toFixed(2)}%` : '—';
+if (opts.updated_at) {
+let tsEl = document.getElementById('options-updated-at');
+if (!tsEl) {
+tsEl = document.createElement('p');
+tsEl.id = 'options-updated-at';
+tsEl.className = 'text-[11px] text-slate-400 text-right';
+panel.insertBefore(tsEl, panel.firstChild);
+}
+tsEl.textContent = `Options Desk updated: ${opts.updated_at}`;
+}
+const nifty = opts.indices.nifty50;
+const bnf = opts.indices.banknifty;
+const strip = panel.querySelector('.grid.grid-cols-1');
+if (strip && (nifty || bnf)) {
+const idxCard = (idx, label) => {
+if (!idx) return '';
+const up = Number(idx.change_pct) >= 0;
+return `<div class="card p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">${escapeHtml(label)}${opts.updated_at ? ' (' + escapeHtml(opts.updated_at.split(',')[0]) + ')' : ''}</div><div class="mt-1 flex items-baseline justify-between"><span class="text-lg font-extrabold text-white">${fmtNum(idx.close)}</span><span class="text-xs font-semibold ${up ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(idx.change_pct)}</span></div><div class="mt-1 text-[11px] text-slate-400">Range: ${fmtNum(idx.day_low)} – ${fmtNum(idx.day_high)}</div></div>`;
+};
+const vixCard = `<div class="card p-4"><div class="text-[10px] uppercase tracking-wider text-slate-500">India VIX (Volatility Regime)</div><div class="mt-1 flex items-baseline justify-between"><span class="text-lg font-extrabold text-amber-300">${fmtNum(opts.india_vix)}</span><span class="text-xs font-semibold ${Number(opts.vix_change_pct) >= 0 ? 'text-amber-300' : 'text-emerald-400'}">${fmtPct(opts.vix_change_pct)}</span></div><div class="mt-1 text-[11px] text-slate-400">${escapeHtml(opts.vix_regime || '—')}</div></div>`;
+strip.innerHTML = idxCard(nifty, 'NIFTY 50 Close') + idxCard(bnf, 'NIFTY BANK Close') + vixCard;
+}
+const banner = panel.querySelector('.bg-sky-500\\/10');
+if (banner && opts.india_vix !== undefined) {
+banner.innerHTML = `<strong class="text-sky-300">How international options desks maximize probability of profit:</strong> No model can guarantee profit on naked Call/Put buying because time decay (theta) erodes buyers in sideways sessions. Current India VIX is <strong>${fmtNum(opts.india_vix)}</strong> (${escapeHtml(opts.vix_regime || '')}), so desks pair <strong>level confirmation</strong> (wait 15 min after open) with <strong>defined-risk spreads</strong> — debit spreads on clean breakouts, or ATR-buffered credit spreads for higher statistical win probability.`;
+}
+const grid = panel.querySelector('.grid.gap-4.md\\:grid-cols-2');
+if (grid) {
+const buildCard = (idx, title) => {
+if (!idx) return '';
+const impRange = Array.isArray(idx.implied_range) ? `${fmtInt(idx.implied_range[0])} – ${fmtInt(idx.implied_range[1])}` : '—';
+const bufRange = Array.isArray(idx.buffered_range) ? `${fmtInt(idx.buffered_range[0])} – ${fmtInt(idx.buffered_range[1])}` : '—';
+const ntz = Array.isArray(idx.no_trade_zone) ? `${fmtInt(idx.no_trade_zone[0])} – ${fmtInt(idx.no_trade_zone[1])}` : '—';
+const up = Number(idx.change_pct) >= 0;
+const biasClass = /bear/i.test(idx.trend_bias || '') ? 'bg-rose-500/15 border-rose-500/30 text-rose-300' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300';
+return `<article class="card p-5 space-y-4"><div class="flex items-start justify-between gap-2"><div><h2 class="text-base font-bold text-white">${escapeHtml(title)} Options Plan</h2><p class="text-xs text-slate-400">Close: <strong class="text-slate-200">${fmtNum(idx.close)}</strong> <span class="${up ? 'text-emerald-400' : 'text-rose-400'}">(${fmtPct(idx.change_pct)})</span> · Day: ${fmtNum(idx.day_low)} – ${fmtNum(idx.day_high)}</p><p class="text-xs text-slate-400 mt-0.5">1-Day Implied: <strong class="text-slate-200">±${fmtInt(idx.implied_1d_pts)} pts</strong> (${impRange}) · ATR Buffer: <strong class="text-slate-200">±${fmtInt(idx.atr_buffer_pts)} pts</strong> (${bufRange})</p></div><span class="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold shrink-0 ${biasClass}">${escapeHtml(idx.trend_bias || 'Neutral')}</span></div><div class="space-y-2.5 text-xs"><div class="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3"><div class="font-bold text-emerald-300">CALL Setup · ${escapeHtml(idx.call_setup?.trigger || '—')}</div><p class="mt-1 text-slate-200">${escapeHtml(idx.call_setup?.legs || '—')}</p></div><div class="rounded-lg border border-sky-500/25 bg-sky-500/10 p-3"><div class="font-bold text-sky-300">${escapeHtml(idx.credit_spread?.type || 'Credit Spread')} · ${escapeHtml(idx.credit_spread?.condition || idx.credit_spread?.bias || '—')}</div><p class="mt-1 text-slate-200">${escapeHtml(idx.credit_spread?.legs || '—')}</p></div><div class="rounded-lg border border-rose-500/25 bg-rose-500/10 p-3"><div class="font-bold text-rose-300">PUT Setup · ${escapeHtml(idx.put_setup?.trigger || '—')}</div><p class="mt-1 text-slate-200">${escapeHtml(idx.put_setup?.legs || '—')}</p></div><div class="rounded-lg border border-slate-700 bg-slate-900/70 p-2.5 text-[11px] text-slate-400"><strong class="text-slate-300">No-Trade Zone:</strong> ${ntz}. Avoid buying naked options inside chop.</div></div></article>`;
+};
+grid.innerHTML = buildCard(nifty, 'NIFTY 50') + buildCard(bnf, 'BANK NIFTY');
+}
+}
 
     document.querySelectorAll('.cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -620,6 +670,7 @@
     render();
     calcBSM();
     loadLiveData();
+setInterval(() => { loadLiveData(); }, 5 * 60 * 1000);
   </script>
 </body>
 </html>
