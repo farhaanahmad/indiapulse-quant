@@ -1,6 +1,6 @@
 {
-  "updated_at": "31 Dec 2026, 17:00 IST",
-  "next_session": "Thu, 31 Dec 2026",
+  "updated_at": "31 Dec 2026, 23:46 IST",
+  "next_session": "Fri, 01 Jan 2027",
   "mode": "Buffett Quality + Margin-of-Safety v3 (Anti-Chase + P/E Cap + Live Options Desk)",
   "stats": {
     "nse_count": 2473,
@@ -12,13 +12,13 @@
   },
   "macro": {
     "brent": 85.0,
-    "usdinr": 93.46,
+    "usdinr": 93.58,
     "nifty_close": 25309.9,
     "nifty_1d_pct": 0.92,
     "regime": "Risk-Off"
   },
   "options": {
-    "updated_at": "31 Dec 2026, 17:00 IST",
+    "updated_at": "31 Dec 2026, 23:46 IST",
     "india_vix": 13.39,
     "vix_change_pct": -0.02,
     "vix_regime": "Low IV (prefer debit spreads / ATR-buffered credit)",
