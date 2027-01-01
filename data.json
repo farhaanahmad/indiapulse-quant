@@ -1,6 +1,6 @@
 {
-  "updated_at": "01 Jan 2027, 17:16 IST",
-  "next_session": "Fri, 01 Jan 2027",
+  "updated_at": "02 Jan 2027, 00:05 IST",
+  "next_session": "Mon, 04 Jan 2027",
   "mode": "Buffett Quality + Margin-of-Safety v3 (Anti-Chase + P/E Cap + Live Options Desk)",
   "stats": {
     "nse_count": 2473,
@@ -13,14 +13,14 @@
   "macro": {
     "brent": 85.0,
     "usdinr": 93.56,
-    "nifty_close": 25275.5,
-    "nifty_1d_pct": -0.14,
+    "nifty_close": 25309.9,
+    "nifty_1d_pct": 0.92,
     "regime": "Risk-Off"
   },
   "options": {
-    "updated_at": "01 Jan 2027, 17:16 IST",
-    "india_vix": 13.36,
-    "vix_change_pct": -0.04,
+    "updated_at": "02 Jan 2027, 00:05 IST",
+    "india_vix": 13.37,
+    "vix_change_pct": -0.15,
     "vix_regime": "Low IV (prefer debit spreads / ATR-buffered credit)",
     "execution_windows": "9:30–11:00 AM & 1:30–2:45 PM IST (15-min candle close confirmation)",
     "risk_rules": "Max 1–2% risk per trade; never average down losing options; avoid first 15 min.",
@@ -28,31 +28,31 @@
       "nifty50": {
         "name": "NIFTY 50",
         "symbol": "^NSEI",
-        "close": 25275.5,
-        "change_pct": -0.14,
-        "day_high": 25339.95,
-        "day_low": 25138.8,
-        "sma_20": 25610.57,
-        "atr_14": 269.48,
-        "ret_5d_pct": -0.02,
+        "close": 25309.9,
+        "change_pct": 0.92,
+        "day_high": 25309.9,
+        "day_low": 25045.1,
+        "sma_20": 25629.22,
+        "atr_14": 283.97,
+        "ret_5d_pct": -0.85,
         "trend_bias": "Cautious / Bearish",
         "implied_1d_pts": 213,
         "implied_range": [
-          25063,
-          25488
+          25097,
+          25523
         ],
-        "atr_buffer_pts": 337,
+        "atr_buffer_pts": 355,
         "buffered_range": [
-          24939,
-          25612
+          24955,
+          25665
         ],
         "no_trade_zone": [
           25250,
-          25300
+          25350
         ],
         "call_setup": {
-          "trigger": "15-min close > 25,300",
-          "trigger_level": 25300,
+          "trigger": "15-min close > 25,350",
+          "trigger_level": 25350,
           "legs": "Buy 25,300 CE + Sell 25,450 CE"
         },
         "put_setup": {
@@ -63,54 +63,54 @@
         "credit_spread": {
           "type": "Bear Call Credit Spread",
           "bias": "Income (Below Resistance)",
-          "condition": "Stay below 25,600",
-          "legs": "Sell 25,600 CE + Buy 25,750 CE",
-          "short_strike": 25600,
-          "long_strike": 25750
+          "condition": "Stay below 25,650",
+          "legs": "Sell 25,650 CE + Buy 25,800 CE",
+          "short_strike": 25650,
+          "long_strike": 25800
         }
       },
       "banknifty": {
         "name": "BANK NIFTY",
         "symbol": "^NSEBANK",
-        "close": 62838.0,
-        "change_pct": -0.19,
-        "day_high": 63005.0,
-        "day_low": 62404.15,
-        "sma_20": 63538.91,
-        "atr_14": 869.56,
-        "ret_5d_pct": -0.22,
+        "close": 62959.55,
+        "change_pct": 0.49,
+        "day_high": 62959.55,
+        "day_low": 62260.05,
+        "sma_20": 63560.79,
+        "atr_14": 912.35,
+        "ret_5d_pct": -0.05,
         "trend_bias": "Cautious / Bearish",
-        "implied_1d_pts": 529,
+        "implied_1d_pts": 530,
         "implied_range": [
-          62309,
-          63367
+          62429,
+          63490
         ],
-        "atr_buffer_pts": 1087,
+        "atr_buffer_pts": 1140,
         "buffered_range": [
-          61751,
-          63925
+          61819,
+          64100
         ],
         "no_trade_zone": [
-          62700,
-          63000
+          62800,
+          63100
         ],
         "call_setup": {
-          "trigger": "15-min close > 63,000",
-          "trigger_level": 63000,
-          "legs": "Buy 62,800 CE + Sell 63,200 CE"
+          "trigger": "15-min close > 63,100",
+          "trigger_level": 63100,
+          "legs": "Buy 63,000 CE + Sell 63,400 CE"
         },
         "put_setup": {
-          "trigger": "15-min close < 62,700",
-          "trigger_level": 62700,
-          "legs": "Buy 62,800 PE + Sell 62,400 PE"
+          "trigger": "15-min close < 62,800",
+          "trigger_level": 62800,
+          "legs": "Buy 63,000 PE + Sell 62,600 PE"
         },
         "credit_spread": {
           "type": "Bear Call Credit Spread",
           "bias": "Income (Below Resistance)",
-          "condition": "Stay below 63,900",
-          "legs": "Sell 63,900 CE + Buy 64,300 CE",
-          "short_strike": 63900,
-          "long_strike": 64300
+          "condition": "Stay below 64,100",
+          "legs": "Sell 64,100 CE + Buy 64,500 CE",
+          "short_strike": 64100,
+          "long_strike": 64500
         }
       }
     }
